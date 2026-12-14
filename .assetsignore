@@ -11,3 +11,12 @@ node_modules
 .git
 .DS_Store
 .npmrc
+worker.js
+wrangler.jsonc
+wrangler.toml
+functions
+tools
+*.py
+*.bak
+*.sql
+daculi_teritoriebi.geojson

@@ -1628,6 +1628,15 @@
                     <div class="settings-toggle-knob"></div>
                   </div>
                 </div>
+                <div class="settings-row mt-1.5" onclick="toggleRealGps()">
+                  <div class="settings-row-label">
+                    <i data-lucide="satellite" class="w-4 h-4"></i>
+                    <span data-i18n="realGpsMode">რეალური GPS (ICAR)</span>
+                  </div>
+                  <div id="realGpsToggle" class="settings-toggle" role="switch" aria-checked="false">
+                    <div class="settings-toggle-knob"></div>
+                  </div>
+                </div>
               </div>
               <!-- Protected areas (hunting restriction layer) -->
               <div class="settings-section">
@@ -1728,10 +1737,16 @@
             <h1 class="text-xl font-black tracking-tight" data-i18n="dogsTitle">ძაღლების ტრეკინგი</h1>
             <p class="text-xs text-slate-400 mt-0.5" data-i18n="dogsDesc">GPS საყურეების ტელემეტრია • რეალურ დროში</p>
           </div>
-          <button class="btn green !min-h-[36px] text-xs px-3" onclick="openAddDogModal()">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span data-i18n="addDog">დამატება</span>
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button class="btn dark !min-h-[36px] text-xs px-2.5" onclick="syncIcarDogsNow()" title="ICAR GPS სინქრონიზაცია">
+              <i data-lucide="satellite" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span data-i18n="syncIcarBtn">ICAR</span>
+            </button>
+            <button class="btn green !min-h-[36px] text-xs px-3" onclick="openAddDogModal()">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span data-i18n="addDog">დამატება</span>
+            </button>
+          </div>
         </div>
 
         <!-- Pack Tactical Summary Grid -->
@@ -2093,6 +2108,10 @@
           <p class="text-[10px] text-slate-500 mt-1 leading-snug" data-i18n="breedHint">აირჩიე სიიდან ან ჩაწერე თავისუფლად</p>
         </div>
         <div>
+          <label class="text-slate-400 font-bold block mb-1" data-i18n="collarIdLabel">საყელურის ID (GPS SN)</label>
+          <input id="newDogCollarId" class="input" placeholder="მაგ. 89062164431" autocomplete="off">
+        </div>
+        <div>
           <label class="text-slate-400 font-bold block mb-1" data-i18n="collarColor">საყურის ფერი</label>
           <select id="newDogColor" class="input">
             <option value="#f59e0b">ნარინჯისფერი / Orange</option>
@@ -2400,6 +2419,7 @@
     async function authLogin() { return authSubmit(); }
 
     async function authLogout() {
+      if (typeof stopRealGpsPolling === 'function') stopRealGpsPolling(false);
       teardownChat();
       if (sb && isConfigured()) {
         try { await sb.auth.signOut(); } catch (e) {}
@@ -2530,6 +2550,7 @@
       await loadTeamMembers();
       await syncFromCloud();
       await reloadDogsFromCloud();
+      if (realGpsEnabled) startRealGpsPolling(false);
       initChat();
       startGPS(false);
       setTimeout(() => { if (map) map.invalidateSize(); }, 200);
@@ -2976,6 +2997,11 @@
         barkingCount: 'ყეფს',
         movingCount: 'მოძრაობს',
         simMode: 'სიმულაციური რეჟიმი',
+        realGpsMode: 'რეალური GPS (ICAR)',
+        realGpsOn: 'რეალური GPS ჩართულია',
+        realGpsOff: 'რეალური GPS გამორთულია',
+        collarIdLabel: 'საყელურის ID (GPS SN)',
+        syncIcarBtn: 'ICAR',
         simModeDesc: 'ტაქტიკური სანადირო ქცევები (ნაბული / ყეფა / დევნა)',
         simOn: 'ჩართულია',
         simOff: 'გამორთულია',
@@ -3134,6 +3160,11 @@
         barkingCount: 'Barking',
         movingCount: 'Moving',
         simMode: 'Simulation Mode',
+        realGpsMode: 'Real GPS (ICAR)',
+        realGpsOn: 'Real GPS enabled',
+        realGpsOff: 'Real GPS paused',
+        collarIdLabel: 'Collar ID (GPS SN)',
+        syncIcarBtn: 'ICAR',
         simModeDesc: 'Generates realistic hunting behavior (Point / Bark / Cast)',
         simOn: 'Active',
         simOff: 'Paused',
@@ -3229,7 +3260,8 @@
       dogsOnMap: 'wildtrack_dogs_on_map',
       theme: 'wildtrack_theme',
       protectedAreas: 'wildtrack_pa_visible',
-      paCategories: 'wildtrack_pa_categories'
+      paCategories: 'wildtrack_pa_categories',
+      realGps: 'wildtrack_real_gps'
     };
 
     const mediaCache = new Map();
@@ -3916,6 +3948,7 @@
         updateWindToggleUI();
         updateDogsOnMapUI();
         updateDogSimButtonUI();
+        updateRealGpsButtonUI();
         updateThemeButtons();
         lucide.createIcons();
       }
@@ -4562,7 +4595,7 @@
         const unitEmoji = isHawk ? '🦅' : '🐕';
 
         const html = `
-          <div class="dog-marker-container" style="color:${dog.color}">
+          <div class="dog-marker-container" style="color:${dog.color};opacity:${dog.state === 'offline' ? 0.55 : 1}">
             <div class="dog-pulse-ring ${isPointing ? 'pointing' : ''}"></div>
             <div class="dog-core ${isPointing ? 'pointing' : isBarking ? 'barking' : ''}">
               ${unitEmoji}
@@ -4642,6 +4675,7 @@
       if (state === 'pointing') return `<span class="text-red-400 font-black">${t('statusPoint')}</span>`;
       if (state === 'barking') return `<span class="text-amber-400 font-black">${t('statusBark')}</span>`;
       if (state === 'running') return `<span class="text-emerald-400 font-bold">${t('statusRun')}</span>`;
+      if (state === 'offline') return `<span class="text-slate-500 font-bold">${currentLang === 'ka' ? '⚫ ოფლაინ' : '⚫ OFFLINE'}</span>`;
       return `<span class="text-slate-400 font-bold">${t('statusRest')}</span>`;
     }
 
@@ -4807,6 +4841,7 @@
         stopDogSim();
         toast(t('simOff'));
       } else {
+        if (realGpsEnabled) stopRealGpsPolling(false);
         startDogSim();
         toast(t('simOn'));
       }
@@ -4819,6 +4854,178 @@
         el.setAttribute('aria-checked', dogSimRunning ? 'true' : 'false');
       }
     }
+
+    // ===================== REAL GPS TRACKER SYNC (ICAR via /api/gps) =====================
+    const ICAR_GPS_POLL_MS = 10000;
+    const ICAR_COLORS = ['#f59e0b', '#38bdf8', '#a855f7', '#10b981', '#ef4444', '#eab308'];
+    let realGpsEnabled = localStorage.getItem(STORAGE.realGps) === 'true';
+    let realGpsTimer = null;
+    let realGpsFetching = false;
+
+    function updateRealGpsButtonUI() {
+      const el = document.getElementById('realGpsToggle');
+      if (el) {
+        el.classList.toggle('on', realGpsEnabled);
+        el.setAttribute('aria-checked', realGpsEnabled ? 'true' : 'false');
+      }
+    }
+
+    function matchDogForIcarDevice(dev) {
+      const sn = String(dev.sn || '');
+      const icarId = String(dev.icarId || '');
+      return dogs.find((d) => {
+        const cid = String(d.collarId || '');
+        if (sn && (cid === sn || cid.includes(sn))) return true;
+        if (icarId && (String(d.icarId || '') === icarId || cid.includes(icarId))) return true;
+        if (dev.name && d.name && d.name.trim() === dev.name.trim()) return true;
+        return false;
+      });
+    }
+
+    function dogsAreOnlyDefaultDemo() {
+      return dogs.length > 0 && dogs.every((d) => /^dog_[123]$/.test(String(d.id)));
+    }
+
+    async function fetchRealIcarDogs(importMissing = false) {
+      if (realGpsFetching || !navigator.onLine) return;
+      if (!sb || !isMember()) return;
+      realGpsFetching = true;
+      try {
+        const { data: sessData } = await sb.auth.getSession();
+        const token = sessData?.session?.access_token;
+        if (!token) return;
+
+        const res = await fetch('/api/gps', {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson.error || ('HTTP ' + res.status));
+        }
+        const payload = await res.json();
+        const list = Array.isArray(payload.devices) ? payload.devices : [];
+        if (!list.length) return;
+
+        // თუ მხოლოდ საწყისი დემო ძაღლებია, ავტომატურად ჩავანაცვლოთ რეალურებით
+        const shouldReplaceDemo = dogsAreOnlyDefaultDemo();
+        if (shouldReplaceDemo) {
+          dogMarkers.forEach((m) => m.remove());
+          dogMarkers.clear();
+          dogTrails.forEach((tr) => tr.remove());
+          dogTrails.clear();
+          dogs = [];
+          importMissing = true;
+        }
+
+        let changed = false;
+        list.forEach((dev, idx) => {
+          let dog = matchDogForIcarDevice(dev);
+          if (!dog && (importMissing || dogs.length === 0)) {
+            dog = {
+              id: 'icar_' + dev.sn,
+              icarId: dev.icarId,
+              name: dev.name,
+              breed: dev.modelName || 'IK122T',
+              color: ICAR_COLORS[dogs.length % ICAR_COLORS.length],
+              type: 'dog',
+              collarId: dev.sn,
+              battery: dev.battery != null ? dev.battery : 100,
+              speed: dev.speed || 0,
+              state: dev.state || 'resting',
+              barkRate: 0,
+              bearing: dev.bearing || 0,
+              totalDistance: dev.distanceKm || 0,
+              lat: dev.lat,
+              lng: dev.lng,
+              trail: [[dev.lat, dev.lng]]
+            };
+            dogs.push(dog);
+            changed = true;
+            return;
+          }
+          if (!dog) return;
+
+          const prevLat = dog.lat, prevLng = dog.lng;
+          dog.icarId = dev.icarId;
+          if (dev.battery != null) dog.battery = dev.battery;
+          dog.speed = dev.speed || 0;
+          dog.bearing = dev.bearing || 0;
+          dog.totalDistance = dev.distanceKm || dog.totalDistance;
+          dog.state = dev.state || 'resting';
+          dog.lat = dev.lat;
+          dog.lng = dev.lng;
+
+          if (!dog.trail) dog.trail = [];
+          const movedM = (Number.isFinite(prevLat) && Number.isFinite(prevLng))
+            ? haversineMeters(prevLat, prevLng, dev.lat, dev.lng)
+            : 999;
+          if (dog.trail.length === 0 || movedM >= 3) {
+            dog.trail.push([dev.lat, dev.lng]);
+            if (dog.trail.length > 80) dog.trail.shift();
+          }
+          changed = true;
+        });
+
+        if (changed) {
+          persistStorage();
+          refreshDogUI();
+          if (followedDogId) {
+            const fd = dogs.find((x) => x.id === followedDogId);
+            if (fd && map) map.panTo([fd.lat, fd.lng], { animate: true });
+          }
+        }
+      } catch (err) {
+        console.warn('ICAR sync error:', err);
+        if (importMissing) {
+          toast((currentLang === 'ka' ? 'ICAR შეცდომა: ' : 'ICAR error: ') + (err.message || err), 3500);
+        }
+      } finally {
+        realGpsFetching = false;
+      }
+    }
+
+    function startRealGpsPolling(importMissing = false) {
+      if (dogSimRunning) stopDogSim();
+      realGpsEnabled = true;
+      localStorage.setItem(STORAGE.realGps, 'true');
+      updateRealGpsButtonUI();
+      if (realGpsTimer) clearInterval(realGpsTimer);
+      fetchRealIcarDogs(importMissing);
+      realGpsTimer = setInterval(() => {
+        if (!document.hidden && realGpsEnabled) fetchRealIcarDogs(false);
+      }, ICAR_GPS_POLL_MS);
+    }
+
+    function stopRealGpsPolling(saveState = true) {
+      if (realGpsTimer) clearInterval(realGpsTimer);
+      realGpsTimer = null;
+      realGpsEnabled = false;
+      if (saveState) localStorage.setItem(STORAGE.realGps, 'false');
+      updateRealGpsButtonUI();
+    }
+
+    function toggleRealGps() {
+      if (realGpsEnabled) {
+        stopRealGpsPolling(true);
+        toast(t('realGpsOff'));
+      } else {
+        startRealGpsPolling(true);
+        toast(t('realGpsOn'));
+      }
+    }
+
+    async function syncIcarDogsNow() {
+      toast(currentLang === 'ka' ? 'ICAR საყელურები იტვირთება...' : 'Syncing ICAR collars...');
+      await fetchRealIcarDogs(true);
+      if (!realGpsEnabled) startRealGpsPolling(false);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && realGpsEnabled) fetchRealIcarDogs(false);
+    });
+
 
 
     // ===== Hunting dog breeds (Georgia) + photo helpers =====
@@ -4987,6 +5194,8 @@
       document.getElementById('newDogName').value = '';
       document.getElementById('newDogBreed').value = '';
       document.getElementById('newDogColor').value = '#f59e0b';
+      const cidEl = document.getElementById('newDogCollarId');
+      if (cidEl) cidEl.value = '';
       const typeEl = document.getElementById('newDogType');
       if (typeEl) typeEl.value = 'dog';
       pendingDogPhoto = null;
@@ -5004,6 +5213,8 @@
       document.getElementById('newDogName').value = dog.name;
       document.getElementById('newDogBreed').value = dog.breed || '';
       document.getElementById('newDogColor').value = dog.color || '#f59e0b';
+      const cidEl = document.getElementById('newDogCollarId');
+      if (cidEl) cidEl.value = dog.collarId || '';
       const typeEl = document.getElementById('newDogType');
       if (typeEl) typeEl.value = dog.type || 'dog';
       pendingDogPhoto = dog.photo || null;
@@ -5018,6 +5229,7 @@
       const name = document.getElementById('newDogName').value.trim();
       const breed = document.getElementById('newDogBreed').value.trim() || 'Hunting Dog';
       const color = document.getElementById('newDogColor').value;
+      const collarIdInput = (document.getElementById('newDogCollarId')?.value || '').trim();
       const typeEl = document.getElementById('newDogType');
       const unitType = (typeEl && typeEl.value === 'hawk') ? 'hawk' : 'dog';
 
@@ -5032,6 +5244,7 @@
         dog.name = name;
         dog.breed = breed;
         dog.color = color;
+        if (collarIdInput) dog.collarId = collarIdInput;
         dog.type = unitType;
         if (pendingDogPhoto !== null) dog.photo = pendingDogPhoto;
         persistStorage();
@@ -5051,7 +5264,7 @@
         color,
         type: unitType,
         photo: pendingDogPhoto || null,
-        collarId: `CH-0${(dogs.length + 1)} • ID:${Math.floor(10 + Math.random() * 89)}`,
+        collarId: collarIdInput || `CH-0${(dogs.length + 1)} • ID:${Math.floor(10 + Math.random() * 89)}`,
         battery: 100,
         speed: 0,
         state: 'resting',
@@ -6755,6 +6968,7 @@
       updateWindToggleUI();
       updateDogsOnMapUI();
       updateDogSimButtonUI();
+      updateRealGpsButtonUI();
       applyDogsVisibility();
       updateFollowButtonUI();
 
