@@ -1,13 +1,18 @@
-// Cloudflare Worker + Static Assets: /api/gps + env.ASSETS
+// Cloudflare Worker + Static Assets: /api/gps (auto-login icargps.net) + env.ASSETS
 
 const SUPABASE_URL_DEFAULT = 'https://tfwcqwxnbxzijuzgnbso.supabase.co';
 const SUPABASE_ANON_DEFAULT =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmd2Nxd3huYnh6aWp1emduYnNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk3NDA1NjksImV4cCI6MjEwNTMxNjU2OX0.tvLfMZJNVAPn3_YDF6_MljN66MHGOUgzg1KU3VBNto4';
 
+const ICAR_BASE = 'http://www.icargps.net';
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
 
 let cachedCookie = '';
+let cachedUserId = '';
+let cachedReferer = `${ICAR_BASE}/map.aspx`;
+let cachedDebug = '';
+let lastRawD = '';
 let cachedDevices = null;
 let cachedAt = 0;
 const CACHE_TTL_MS = 8000;
@@ -38,10 +43,7 @@ async function verifyWildTrackUser(request, env) {
   try {
     const res = await fetch(`${sbUrl}/auth/v1/user`, {
       method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        apikey: sbAnon,
-      },
+      headers: { Authorization: `Bearer ${token}`, apikey: sbAnon },
     });
     if (!res.ok) return false;
     verifiedTokens.set(token, now + 60000);
@@ -74,35 +76,143 @@ function collectCookies(res, jar) {
 }
 
 function jarToString(jar) {
-  return Array.from(jar.entries())
-    .map(([k, v]) => `${k}=${v}`)
-    .join('; ');
+  return Array.from(jar.entries()).map(([k, v]) => `${k}=${v}`).join('; ');
 }
 
-async function refreshIcarSession(loginUrl) {
-  const jar = new Map();
-  let url = loginUrl;
+function extractInputVal(html, name) {
+  const r1 = new RegExp(`name=["']${name}["'][^>]*value=["']([^"']*)["']`, 'i');
+  const m1 = html.match(r1);
+  if (m1) return m1[1];
+  const r2 = new RegExp(`value=["']([^"']*)["'][^>]*name=["']${name}["']`, 'i');
+  const m2 = html.match(r2);
+  return m2 ? m2[1] : '';
+}
 
-  for (let hop = 0; hop < 4; hop++) {
-    const headers = { 'User-Agent': UA };
+async function fetchWithJar(startUrl, jar, opts = {}) {
+  let url = startUrl;
+  let lastRes = null;
+  let lastText = '';
+
+  for (let hop = 0; hop < 5; hop++) {
+    const headers = { 'User-Agent': UA, ...(opts.headers || {}) };
     if (jar.size > 0) headers.Cookie = jarToString(jar);
 
-    const res = await fetch(url, {
-      method: 'GET',
+    const reqInit = {
+      method: hop === 0 && opts.method ? opts.method : 'GET',
       redirect: 'manual',
       headers,
-    });
+    };
+    if (hop === 0 && opts.body !== undefined) {
+      reqInit.body = opts.body;
+    }
+
+    const res = await fetch(url, reqInit);
     collectCookies(res, jar);
+    lastRes = res;
 
     if (res.status >= 300 && res.status < 400) {
       const loc = res.headers.get('location');
       if (!loc) break;
       url = new URL(loc, url).toString();
     } else {
+      lastText = await res.text();
       break;
     }
   }
-  return jarToString(jar);
+  return { res: lastRes, text: lastText, finalUrl: url };
+}
+
+async function loginViaUrlGet(username, password, fallbackUserId) {
+  const jar = new Map();
+  jar.set('Language', 'lan=en-us');
+  const url = `${ICAR_BASE}/UrlLoginGet.aspx?loginType=0&txtUserName=${encodeURIComponent(username)}&txtUserPassword=${encodeURIComponent(password)}`;
+  const { res, text, finalUrl } = await fetchWithJar(url, jar);
+
+  let userId = fallbackUserId || '';
+  const m = (finalUrl + ' ' + text).match(/Monitor\.aspx\?[^'"\s>]*\bid=(\d+)/i);
+  if (m) userId = m[1];
+
+  const monMatch = text.match(/\/Monitor\.aspx\?[^'"\s;]+/i);
+  if (monMatch) {
+    const monUrl = new URL(monMatch[0], ICAR_BASE).toString();
+    const mon = await fetchWithJar(monUrl, jar, { headers: { Referer: finalUrl } });
+    const mapMatch = mon.text.match(/\/map\.aspx\?[^'"\s;]+/i);
+    if (mapMatch) {
+      const mapUrl = new URL(mapMatch[0], ICAR_BASE).toString();
+      await fetchWithJar(mapUrl, jar, { headers: { Referer: monUrl } });
+      cachedReferer = mapUrl;
+    }
+  }
+
+  return {
+    cookie: jarToString(jar),
+    userId,
+    debug: `urlGet=${res?.status},uid=${userId},cookies=[${Array.from(jar.keys()).join(',')}]`,
+  };
+}
+
+async function loginViaWebForm(username, password, fallbackUserId) {
+  const jar = new Map();
+  jar.set('Language', 'lan=en-us');
+
+  // 1. გარე ჩარჩოდან GUID-ის წამოღება (თუ არის)
+  const outer = await fetchWithJar(`${ICAR_BASE}/index.aspx`, jar);
+  const guidMatch = outer.text.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+
+  // 2. loginpage/icargps/index.aspx ფორმის ტოკენების წამოღება
+  const loginPageUrl = `${ICAR_BASE}/loginpage/icargps/index.aspx?language=en-us`;
+  const formPage = await fetchWithJar(loginPageUrl, jar, { headers: { Referer: `${ICAR_BASE}/index.aspx` } });
+
+  const viewState = extractInputVal(formPage.text, '__VIEWSTATE');
+  const viewGen = extractInputVal(formPage.text, '__VIEWSTATEGENERATOR');
+  const eventVal = extractInputVal(formPage.text, '__EVENTVALIDATION');
+  const hidGuid2 = (guidMatch && guidMatch[0]) || extractInputVal(formPage.text, 'hidYiwenGUID2');
+
+  const formParams = new URLSearchParams();
+  if (viewState) formParams.set('__VIEWSTATE', viewState);
+  if (viewGen) formParams.set('__VIEWSTATEGENERATOR', viewGen);
+  if (eventVal) formParams.set('__EVENTVALIDATION', eventVal);
+  formParams.set('LType', '0');
+  formParams.set('txtUserName', username);
+  formParams.set('txtImeiNo', '');
+  formParams.set('txtAccountPassword', password);
+  formParams.set('txtImeiPassword', '');
+  if (hidGuid2) formParams.set('hidYiwenGUID2', hidGuid2);
+  formParams.set('btnLogin', 'Login');
+
+  // 3. POST შესვლა
+  const postRes = await fetchWithJar(loginPageUrl, jar, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Origin: ICAR_BASE,
+      Referer: loginPageUrl,
+    },
+    body: formParams.toString(),
+  });
+
+  let userId = fallbackUserId || '';
+  const monMatch = postRes.text.match(/\/Monitor\.aspx\?[^'"\s;]+/i);
+  if (monMatch) {
+    const monUrl = new URL(monMatch[0], ICAR_BASE).toString();
+    const idM = monUrl.match(/\bid=(\d+)/i);
+    if (idM) userId = idM[1];
+    const mon = await fetchWithJar(monUrl, jar, { headers: { Referer: loginPageUrl } });
+    const mapMatch = mon.text.match(/\/map\.aspx\?[^'"\s;]+/i);
+    if (mapMatch) {
+      const mapUrl = new URL(mapMatch[0], ICAR_BASE).toString();
+      await fetchWithJar(mapUrl, jar, { headers: { Referer: monUrl } });
+      cachedReferer = mapUrl;
+    } else {
+      cachedReferer = monUrl;
+    }
+  }
+
+  return {
+    cookie: jarToString(jar),
+    userId,
+    debug: `webForm=${postRes.res?.status},mon=${!!monMatch},uid=${userId},cookies=[${Array.from(jar.keys()).join(',')}]`,
+  };
 }
 
 function parseIcarLooseObject(str) {
@@ -163,18 +273,18 @@ function normalizeDevices(rawDevices) {
     .filter((d) => d.lat !== null && d.lng !== null);
 }
 
-async function fetchIcarDevices(userId, cookie, loginUrl) {
+async function fetchIcarDevices(userId, cookie, referer) {
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     Accept: 'application/json, text/javascript, */*; q=0.01',
     'X-Requested-With': 'XMLHttpRequest',
-    Origin: 'http://www.icargps.net',
-    Referer: loginUrl,
+    Origin: ICAR_BASE,
+    Referer: referer || `${ICAR_BASE}/map.aspx`,
     'User-Agent': UA,
   };
   if (cookie) headers.Cookie = cookie;
 
-  const res = await fetch('http://www.icargps.net/Ajax/DevicesAjax.asmx/GetDevicesByUserID', {
+  const res = await fetch(`${ICAR_BASE}/Ajax/DevicesAjax.asmx/GetDevicesByUserID`, {
     method: 'POST',
     redirect: 'manual',
     headers,
@@ -186,17 +296,55 @@ async function fetchIcarDevices(userId, cookie, loginUrl) {
     }),
   });
 
-  if (res.status >= 300) throw new Error('SESSION_EXPIRED');
   const ct = res.headers.get('content-type') || '';
-  if (!ct.includes('json')) throw new Error('SESSION_EXPIRED');
+  const rawText = await res.text();
+  if (res.status !== 200) {
+    const err = new Error(`apiStatus=${res.status}, body=${rawText.slice(0, 120)}`);
+    err.isSession = true;
+    throw err;
+  }
+  if (!ct.includes('json')) {
+    const err = new Error(`notJson(${ct}), body=${rawText.slice(0, 120)}`);
+    err.isSession = true;
+    throw err;
+  }
 
-  const outer = await res.json();
+  const outer = JSON.parse(rawText);
+  lastRawD = String(outer?.d || rawText);
   if (!outer || !outer.d || !String(outer.d).includes('devices')) {
-    throw new Error('SESSION_EXPIRED');
+    const err = new Error(`noDevices, d=${lastRawD.slice(0, 120)}`);
+    err.isSession = true;
+    throw err;
   }
 
   const inner = parseIcarLooseObject(outer.d);
   return normalizeDevices(inner.devices || []);
+}
+
+async function loginAndFetch(username, password, fallbackUid) {
+  // 1. სწრაფი UrlLoginGet მცდელობა
+  const s1 = await loginViaUrlGet(username, password, fallbackUid);
+  cachedCookie = s1.cookie;
+  cachedUserId = s1.userId || fallbackUid;
+  cachedDebug = s1.debug;
+  try {
+    if (cachedUserId) {
+      const d1 = await fetchIcarDevices(cachedUserId, cachedCookie, cachedReferer);
+      if (d1.length > 0) return d1;
+    }
+  } catch (e1) {
+    if (!e1.isSession) throw e1;
+  }
+
+  // 2. სრული WebForms POST შესვლა (ზუსტად როგორც ბრაუზერი)
+  const s2 = await loginViaWebForm(username, password, fallbackUid);
+  cachedCookie = s2.cookie;
+  cachedUserId = s2.userId || fallbackUid;
+  cachedDebug = s1.debug + ' -> ' + s2.debug;
+  if (!cachedUserId) {
+    throw new Error('Login did not return UserID');
+  }
+  return await fetchIcarDevices(cachedUserId, cachedCookie, cachedReferer);
 }
 
 async function handleGpsApi(request, env) {
@@ -208,18 +356,18 @@ async function handleGpsApi(request, env) {
   const okUser = await verifyWildTrackUser(request, env);
   if (!okUser) return jsonResponse({ error: 'Unauthorized' }, 401);
 
-  const loginUrl = (env.ICAR_LOGIN_URL || '').trim();
-  if (!loginUrl) {
-    return jsonResponse({ error: 'ICAR_LOGIN_URL secret not configured in Cloudflare' }, 500);
+  const username = (env.ICAR_USERNAME || '').trim();
+  const password = (env.ICAR_PASSWORD || '').trim();
+  if (!username || !password) {
+    return jsonResponse({ error: 'ICAR_USERNAME / ICAR_PASSWORD secrets not set in Cloudflare' }, 500);
   }
 
-  let userId = (env.ICAR_USER_ID || '').trim();
-  if (!userId) {
+  let fallbackUid = (env.ICAR_USER_ID || '').trim();
+  if (!fallbackUid && env.ICAR_LOGIN_URL) {
     try {
-      userId = new URL(loginUrl).searchParams.get('id') || '';
+      fallbackUid = new URL(env.ICAR_LOGIN_URL).searchParams.get('id') || '';
     } catch {}
   }
-  if (!userId) return jsonResponse({ error: 'ICAR_USER_ID missing' }, 500);
 
   const now = Date.now();
   if (cachedDevices && now - cachedAt < CACHE_TTL_MS) {
@@ -227,30 +375,106 @@ async function handleGpsApi(request, env) {
   }
 
   try {
-    if (!cachedCookie) {
-      cachedCookie = await refreshIcarSession(loginUrl);
-    }
-
     let devices;
-    try {
-      devices = await fetchIcarDevices(userId, cachedCookie, loginUrl);
-    } catch (e) {
-      if (e.message === 'SESSION_EXPIRED') {
-        cachedCookie = await refreshIcarSession(loginUrl);
-        devices = await fetchIcarDevices(userId, cachedCookie, loginUrl);
-      } else {
-        throw e;
+    if (cachedCookie && cachedUserId) {
+      try {
+        devices = await fetchIcarDevices(cachedUserId, cachedCookie, cachedReferer);
+      } catch (e) {
+        if (e.isSession) {
+          devices = await loginAndFetch(username, password, fallbackUid);
+        } else {
+          throw e;
+        }
       }
+    } else {
+      devices = await loginAndFetch(username, password, fallbackUid);
     }
 
-    cachedDevices = devices;
-    cachedAt = Date.now();
-    return jsonResponse({ devices, cached: false, fetchedAt: cachedAt });
+    if (devices.length > 0) {
+      cachedDevices = devices;
+      cachedAt = Date.now();
+      return jsonResponse({ devices, cached: false, fetchedAt: cachedAt });
+    }
+    return jsonResponse({
+      devices: [],
+      cached: false,
+      debug: cachedDebug,
+      rawD: lastRawD.slice(0, 500),
+    });
   } catch (err) {
     return jsonResponse(
-      { error: 'ICAR fetch failed: ' + (err && err.message ? err.message : String(err)) },
+      { error: `${cachedDebug} | ${err && err.message ? err.message : String(err)}` },
       502
     );
+  }
+}
+
+
+async function handleAiApi(request, env) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
+  const okUser = await verifyWildTrackUser(request, env);
+  if (!okUser) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON body' }, 400);
+  }
+
+  const providerId = payload?.provider === 'tokenharbor' ? 'tokenharbor' : 'openrouter';
+  const targetUrl =
+    providerId === 'tokenharbor'
+      ? 'https://tokenharbor.ai/v1/chat/completions'
+      : 'https://openrouter.ai/api/v1/chat/completions';
+
+  const apiKey =
+    providerId === 'tokenharbor'
+      ? (env.TOKENHARBOR_API_KEY || '').trim()
+      : (env.OPENROUTER_API_KEY || '').trim();
+
+  if (!apiKey) {
+    const needed = providerId === 'tokenharbor' ? 'TOKENHARBOR_API_KEY' : 'OPENROUTER_API_KEY';
+    return jsonResponse({ error: `${needed} secret not set in Cloudflare` }, 500);
+  }
+
+  const forwardBody = {
+    model: payload.model,
+    messages: payload.messages,
+    temperature: payload.temperature ?? 0.5,
+    max_tokens: payload.max_tokens ?? 1200,
+  };
+  if (payload.reasoning) forwardBody.reasoning = payload.reasoning;
+
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    'Content-Type': 'application/json',
+  };
+  if (providerId === 'openrouter') {
+    headers['HTTP-Referer'] = request.headers.get('Origin') || 'https://wildtrack.vitokvachadze.workers.dev';
+    headers['X-Title'] = 'WildTrack Hunter Assistant';
+  }
+
+  try {
+    const upRes = await fetch(targetUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(forwardBody),
+    });
+    const text = await upRes.text();
+    return new Response(text, {
+      status: upRes.status,
+      headers: {
+        'Content-Type': upRes.headers.get('content-type') || 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      },
+    });
+  } catch (err) {
+    return jsonResponse({ error: 'AI upstream failed: ' + (err?.message || String(err)) }, 502);
   }
 }
 
@@ -259,6 +483,9 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/gps' || url.pathname === '/api/gps/') {
       return handleGpsApi(request, env);
+    }
+    if (url.pathname === '/api/ai' || url.pathname === '/api/ai/') {
+      return handleAiApi(request, env);
     }
     return env.ASSETS.fetch(request);
   },

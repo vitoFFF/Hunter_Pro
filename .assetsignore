@@ -20,3 +20,9 @@ tools
 *.bak
 *.sql
 daculi_teritoriebi.geojson
+.hotplate
+.github
+.gitignore
+scripts
+CHANGES.md
+converted.json
