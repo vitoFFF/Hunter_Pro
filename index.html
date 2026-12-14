@@ -733,6 +733,22 @@
       0% { transform: scale(0.55); opacity: 0.95; }
       100% { transform: scale(2.5); opacity: 0; }
     }
+    .user-marker-container.pa-near .user-pulse-ring {
+      background: rgba(245, 158, 11, 0.55);
+      animation-duration: 1.2s;
+    }
+    .user-marker-container.pa-near .user-core-dot {
+      background: #f59e0b; /* თუ 500 მ-ზეც წითელი გირჩევნიათ, შეცვალეთ #ef4444-ზე */
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.95);
+    }
+    .user-marker-container.pa-inside .user-pulse-ring {
+      background: rgba(239, 68, 68, 0.65);
+      animation-duration: 0.9s;
+    }
+    .user-marker-container.pa-inside .user-core-dot {
+      background: #ef4444;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 1);
+    }
 
     /* Dog Markers & Rings */
     .dog-marker-container {
@@ -1869,7 +1885,7 @@
                 <div id="windDir" class="text-sm font-black text-emerald-400">—</div>
               </div>
             </div>
-            <button class="btn dark !min-h-[34px] text-xs px-3" onclick="fetchWeather()">
+            <button class="btn dark !min-h-[34px] text-xs px-3" onclick="fetchWeather(true)">
               <i data-lucide="refresh-cw" class="w-3 h-3"></i>
             </button>
           </div>
@@ -3774,16 +3790,27 @@
      * currently drawn tier is tested, which is accurate to ~a few hundred
      * metres at low zoom — fine for a safety guard, not a survey instrument.
      */
+    function paPointInPolygonRings(pt, rings) {
+      if (!rings || !rings.length || !paPointInRing(pt, rings[0])) return false;
+      for (let i = 1; i < rings.length; i++) {
+        if (paPointInRing(pt, rings[i])) return false;
+      }
+      return true;
+    }
+
     function paAreaAt(lat, lng) {
-      for (const tier of Object.keys(paData)) {
+      const tiers = [paCurrentLod, 'full', 'low', 'min'].filter((t, i, a) => t && a.indexOf(t) === i);
+      for (const tier of tiers) {
         const d = paData[tier];
         if (!d || !d.features) continue;
         for (const f of d.features) {
           const g = f.geometry;
-          if (!g || g.type !== 'Polygon') continue;
-          for (const ring of g.coordinates) {
-            if (paPointInRing([lng, lat], ring)) {
-              return f.properties || {};
+          if (!g) continue;
+          if (g.type === 'Polygon') {
+            if (paPointInPolygonRings([lng, lat], g.coordinates)) return f.properties || {};
+          } else if (g.type === 'MultiPolygon') {
+            for (const poly of g.coordinates) {
+              if (paPointInPolygonRings([lng, lat], poly)) return f.properties || {};
             }
           }
         }
@@ -4069,23 +4096,201 @@
       renderTeamMarkers();
     }
 
+    const PA_DANGER_RANGE_M = 500;
+    let paProxState = 'safe';       // 'safe' | 'near' | 'inside'
+    let paLastIconState = null;
+    let paLastNearest = null;
+    let paProxLoading = false;
+    let paLastAlertAt = 0;
+
+    function paZoneColor(state) {
+      if (state === 'inside') return '#ef4444';
+      if (state === 'near') return '#f59e0b'; // 500 მ-ზე წითლისთვის შეცვალეთ #ef4444-ზე
+      return '#10b981';
+    }
+
+    function buildUserMarkerIcon(state) {
+      const cls = state === 'inside' ? 'pa-inside' : (state === 'near' ? 'pa-near' : '');
+      return L.divIcon({
+        className: 'user-div-icon',
+        html: `<div class="user-marker-container ${cls}"><div class="user-pulse-ring"></div><div class="user-core-dot"></div></div>`,
+        iconSize: [28, 28], iconAnchor: [14, 14]
+      });
+    }
+
+    function paEnsureBbox(f) {
+      if (f._bbox !== undefined) return f._bbox;
+      const g = f.geometry;
+      if (!g) { f._bbox = null; return null; }
+      let minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+      const scanRing = (ring) => {
+        for (let i = 0; i < ring.length; i++) {
+          const x = ring[i][0], y = ring[i][1];
+          if (x < minLng) minLng = x;
+          if (x > maxLng) maxLng = x;
+          if (y < minLat) minLat = y;
+          if (y > maxLat) maxLat = y;
+        }
+      };
+      if (g.type === 'Polygon') {
+        if (g.coordinates && g.coordinates[0]) scanRing(g.coordinates[0]);
+      } else if (g.type === 'MultiPolygon') {
+        for (let p = 0; p < (g.coordinates || []).length; p++) {
+          if (g.coordinates[p] && g.coordinates[p][0]) scanRing(g.coordinates[p][0]);
+        }
+      }
+      f._bbox = Number.isFinite(minLng) ? [minLng, minLat, maxLng, maxLat] : null;
+      return f._bbox;
+    }
+
+    function paPointToRingDistM(lng, lat, ring, mPerDegLng, mPerDegLat) {
+      let bestSq = Infinity;
+      for (let i = 0, n = ring.length; i < n - 1; i++) {
+        const ax = (ring[i][0] - lng) * mPerDegLng;
+        const ay = (ring[i][1] - lat) * mPerDegLat;
+        const bx = (ring[i + 1][0] - lng) * mPerDegLng;
+        const by = (ring[i + 1][1] - lat) * mPerDegLat;
+        const dx = bx - ax, dy = by - ay;
+        const len2 = dx * dx + dy * dy;
+        let cx, cy;
+        if (len2 === 0) {
+          cx = ax; cy = ay;
+        } else {
+          let t = -(ax * dx + ay * dy) / len2;
+          if (t < 0) t = 0;
+          else if (t > 1) t = 1;
+          cx = ax + t * dx;
+          cy = ay + t * dy;
+        }
+        const d2 = cx * cx + cy * cy;
+        if (d2 < bestSq) bestSq = d2;
+      }
+      return Math.sqrt(bestSq);
+    }
+
+    function paNearestTo(lat, lng) {
+      const dataset = paData.full || paData.low || paData.min;
+      if (!dataset || !dataset.features) return null;
+
+      const latRad = lat * Math.PI / 180;
+      const mPerDegLat = 111132.92 - 559.82 * Math.cos(2 * latRad);
+      const mPerDegLng = 111412.84 * Math.cos(latRad) - 93.5 * Math.cos(3 * latRad);
+
+      let best = null;
+      let bestDist = Infinity;
+
+      for (const f of dataset.features) {
+        const g = f.geometry;
+        if (!g) continue;
+        const bbox = paEnsureBbox(f);
+        if (bbox) {
+          const dx = lng < bbox[0] ? (bbox[0] - lng) * mPerDegLng : (lng > bbox[2] ? (lng - bbox[2]) * mPerDegLng : 0);
+          const dy = lat < bbox[1] ? (bbox[1] - lat) * mPerDegLat : (lat > bbox[3] ? (lat - bbox[3]) * mPerDegLat : 0);
+          if (Math.hypot(dx, dy) >= bestDist) continue;
+        }
+
+        const polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : []);
+        for (const poly of polys) {
+          const isInside = typeof paPointInPolygonRings === 'function'
+            ? paPointInPolygonRings([lng, lat], poly)
+            : (poly[0] && paPointInRing([lng, lat], poly[0]));
+          if (isInside) {
+            return { distM: 0, inside: true, props: f.properties || {} };
+          }
+          for (const ring of poly) {
+            const d = paPointToRingDistM(lng, lat, ring, mPerDegLng, mPerDegLat);
+            if (d < bestDist) {
+              bestDist = d;
+              best = { distM: d, inside: false, props: f.properties || {} };
+            }
+          }
+        }
+      }
+      return best;
+    }
+
+    function updateUserPaPopup() {
+      if (!userMarker || !paLastNearest) return;
+      const p = paLastNearest.props || {};
+      const col = paZoneColor(paProxState);
+      const distTxt = paLastNearest.inside
+        ? (currentLang === 'ka' ? '0 მ (ტერიტორიის შიგნით!)' : '0 m (Inside area!)')
+        : (paLastNearest.distM < 1000
+            ? `${Math.round(paLastNearest.distM)} ${currentLang === 'ka' ? 'მ' : 'm'}`
+            : `${(paLastNearest.distM / 1000).toFixed(2)} ${currentLang === 'ka' ? 'კმ' : 'km'}`);
+      const title = currentLang === 'ka' ? 'უახლოესი დაცული ტერიტორია' : 'Nearest Protected Area';
+      userMarker.setPopupContent(`
+        <div style="min-width:170px;">
+          <div style="font-size:10px;opacity:0.7;font-weight:700;">${title}</div>
+          <b style="font-size:13px;display:block;margin-top:2px;">${escapeHtml(p.name || '—')}</b>
+          <div style="font-size:10px;opacity:0.8;margin-top:2px;">${escapeHtml(paCategoryLabel(p.category || 'other'))}</div>
+          <div style="margin-top:6px;font-size:12px;font-weight:900;color:${col};">${distTxt}</div>
+        </div>
+      `);
+    }
+
+    function updateUserPaProximity() {
+      if (!userPos) return;
+      if (!paData.full && !paProxLoading && typeof paFetchLod === 'function') {
+        paProxLoading = true;
+        paFetchLod('full')
+          .then(() => { paProxLoading = false; updateUserPaProximity(); })
+          .catch(() => { paProxLoading = false; });
+      }
+
+      const nearest = paNearestTo(userPos.lat, userPos.lng);
+      if (!nearest) return;
+
+      paLastNearest = nearest;
+      const prevState = paProxState;
+      const nextState = nearest.inside ? 'inside' : (nearest.distM <= PA_DANGER_RANGE_M ? 'near' : 'safe');
+      paProxState = nextState;
+
+      if (userMarker && paLastIconState !== nextState) {
+        paLastIconState = nextState;
+        userMarker.setIcon(buildUserMarkerIcon(nextState));
+        const col = paZoneColor(nextState);
+        if (userCircle) userCircle.setStyle({ color: col, fillColor: col });
+      }
+      updateUserPaPopup();
+
+      const now = Date.now();
+      if (prevState !== nextState && (now - paLastAlertAt > 12000)) {
+        const areaName = (nearest.props && nearest.props.name) ? nearest.props.name : '';
+        if (nextState === 'inside') {
+          paLastAlertAt = now;
+          toast(currentLang === 'ka'
+            ? `🚨 დაცულ ტერიტორიაში ხართ: ${areaName}`
+            : `🚨 Inside protected area: ${areaName}`, 4000);
+        } else if (nextState === 'near' && prevState === 'safe') {
+          paLastAlertAt = now;
+          toast(currentLang === 'ka'
+            ? `⚠️ დაცული ტერიტორია ${Math.round(nearest.distM)} მ-ში: ${areaName}`
+            : `⚠️ Protected area within ${Math.round(nearest.distM)} m: ${areaName}`, 3500);
+        }
+      }
+    }
+
     function renderUserMarker() {
       if (!userPos || !map) return;
       if (!userMarker) {
-        const icon = L.divIcon({
-          className: 'user-div-icon',
-          html: `<div class="user-marker-container"><div class="user-pulse-ring"></div><div class="user-core-dot"></div></div>`,
-          iconSize: [28, 28], iconAnchor: [14, 14]
-        });
-        userMarker = L.marker([userPos.lat, userPos.lng], { icon, zIndexOffset: 2000 }).addTo(map);
+        const col = paZoneColor(paProxState);
+        paLastIconState = paProxState;
+        userMarker = L.marker([userPos.lat, userPos.lng], {
+          icon: buildUserMarkerIcon(paProxState),
+          zIndexOffset: 2000
+        }).addTo(map);
+        userMarker.bindPopup('', { closeButton: true, offset: [0, -12], className: 'team-popup', maxWidth: 230 });
+        userMarker.on('popupopen', updateUserPaPopup);
         userCircle = L.circle([userPos.lat, userPos.lng], {
           radius: Math.max(userPos.accuracy, 8),
-          color: '#10b981', weight: 1, fillColor: '#10b981', fillOpacity: 0.1
+          color: col, weight: 1, fillColor: col, fillOpacity: 0.1
         }).addTo(map);
       } else {
         userMarker.setLatLng([userPos.lat, userPos.lng]);
         userCircle.setLatLng([userPos.lat, userPos.lng]).setRadius(Math.max(userPos.accuracy, 8));
       }
+      updateUserPaProximity();
       updateWindArrowOnMap();
     }
 
@@ -5661,11 +5866,22 @@
       } catch (_) { return '—'; }
     }
 
-    async function fetchWeather() {
+    const WEATHER_THROTTLE_MS = 5 * 60 * 1000; // 5 წუთი
+    let lastWeatherFetchAt = 0;
+    let weatherFetching = false;
+
+    async function fetchWeather(force = false) {
+      if (weatherFetching) return;
       if (!userPos || !navigator.onLine) {
         document.getElementById('weatherLocation').textContent = navigator.onLine ? '...' : 'Offline';
         return;
       }
+      const now = Date.now();
+      if (!force && lastWeatherFetchAt && (now - lastWeatherFetchAt < WEATHER_THROTTLE_MS)) {
+        return;
+      }
+      weatherFetching = true;
+      lastWeatherFetchAt = now;
       const { lat, lng } = userPos;
       try {
         const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&forecast_days=1&timezone=auto`);
@@ -5702,6 +5918,8 @@
         updateWindArrowOnMap();
       } catch (e) {
         document.getElementById('weatherLocation').textContent = 'Offline / Cached';
+      } finally {
+        weatherFetching = false;
       }
     }
 
