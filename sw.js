@@ -1,5 +1,5 @@
-/* WildTrack — minimal service worker for PWA installability + light offline shell */
-const CACHE = 'wildtrack-v2';
+/* WildTrack — service worker for PWA installability, offline shell & auto-update */
+const CACHE = 'wildtrack-v4';
 
 /**
  * Precached shell. Protected-area GeoJSON is NOT here on purpose — it is
@@ -10,6 +10,7 @@ const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
+  './icon-192.png',
   './icon-512.png'
 ];
 
@@ -22,15 +23,39 @@ const PA_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE).catch(() => {})).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((cache) =>
+        Promise.all(
+          PRECACHE.map((url) =>
+            fetch(new Request(url, { cache: 'reload' }))
+              .then((res) => (res && res.ok ? cache.put(url, res) : null))
+              .catch(() => null)
+          )
+        )
+      )
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+      const oldKeys = keys.filter((k) => k !== CACHE);
+      await Promise.all(oldKeys.map((k) => caches.delete(k)));
+      await self.clients.claim();
+
+      // One-time transition for clients still running wildtrack-v2 (which lacked controllerchange reload)
+      const migratingFromV2 = oldKeys.includes('wildtrack-v2');
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of clients) {
+        if (migratingFromV2 && typeof client.navigate === 'function') {
+          client.navigate(client.url).catch(() => {});
+        } else {
+          client.postMessage({ type: 'SW_UPDATED', cache: CACHE });
+        }
+      }
+    })()
   );
 });
 
@@ -54,14 +79,9 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // Network-first for API / Supabase / weather; cache-first for same-origin shell
   const url = new URL(req.url);
-  const sameOrigin = url.origin === self.location.origin;
-
-  if (!sameOrigin) {
-    // External (maps, CDN, APIs): network only
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   // Protected-area GeoJSON: cache-first, fall back to network and cache it.
   if (PA_ASSETS.some((p) => url.pathname.endsWith(p.replace('./', '')))) {
@@ -80,11 +100,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // App shell & navigations: network-first so updates apply immediately, with offline cache fallback.
+  const isAppShell =
+    req.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/manifest.json');
+
+  if (isAppShell) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then((hit) => hit || caches.match('./index.html') || caches.match('./'))
+        )
+    );
+    return;
+  }
+
+  // Other static same-origin assets (icons, etc.): cache-first with background refresh.
   event.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req)
         .then((res) => {
-          if (res && res.ok && req.url.startsWith(self.location.origin)) {
+          if (res && res.ok) {
             const clone = res.clone();
             caches.open(CACHE).then((c) => c.put(req, clone)).catch(() => {});
           }

@@ -11,9 +11,18 @@
 <meta name="application-name" content="WildTrack">
 <meta name="apple-mobile-web-app-title" content="WildTrack">
 <meta name="description" content="ტაქტიკური GPS სანადირო ჯგუფისა და ძაღლების ტრეკინგისთვის">
-<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
-<link rel="apple-touch-icon" href="icon-512.png">
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png">
+<script>
+  window.__wtInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.__wtInstallPrompt = e;
+  });
+</script>
 <meta name="format-detection" content="telephone=no">
   <title>WildTrack — ტაქტიკური GPS &amp; ძაღლების ტრეკინგი</title>
 
@@ -1518,7 +1527,98 @@
       color: #6ee7b7;
     }
 
-  </style>
+      /* AI Starter Cards & TTS Button */
+    .ai-starter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+      width: 100%;
+    }
+    .ai-starter-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 11px 11px 10px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      background: linear-gradient(150deg, var(--metric-bg) 0%, rgba(16, 185, 129, 0.05) 100%);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      min-height: 76px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+    .ai-starter-card:active {
+      transform: scale(0.965);
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.13);
+    }
+    .ai-starter-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      line-height: 1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ai-starter-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+    .ai-starter-sub {
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--muted);
+    }
+    .ai-bubble-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    [data-theme="light"] .ai-bubble-actions {
+      border-top-color: rgba(20, 32, 26, 0.08);
+    }
+    .ai-tts-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(16, 185, 129, 0.08);
+      color: var(--emerald);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      min-height: 28px;
+    }
+    .ai-tts-btn:active { transform: scale(0.95); }
+    .ai-tts-btn.loading {
+      opacity: 0.8;
+      color: var(--muted);
+    }
+    .ai-tts-btn.playing {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald);
+      animation: tts-pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes tts-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+    }
+</style>
 </head>
 <body>
   <!-- ================= AUTH GATE (guests see only this) ================= -->
@@ -1971,31 +2071,13 @@
         <div class="flex items-center justify-between mb-3 shrink-0 relative">
           <div>
             <h1 class="text-xl font-black tracking-tight" data-i18n="aiTitle">მონადირის ასისტენტი</h1>
-            <p class="text-xs text-slate-400 mt-0.5" id="aiProviderLabel">OpenRouter</p>
+            <p class="text-xs text-slate-400 mt-0.5" id="aiProviderLabel">Groq · Qwen 3.8 27B</p>
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" class="btn dark !min-h-[40px] !px-2.5 text-xs gap-1.5" onclick="startNewAiChat()" title="New chat" id="aiNewChatBtn">
               <i data-lucide="message-square-plus" class="w-4 h-4 text-emerald-400"></i>
               <span data-i18n="aiNewChat">ახალი ჩატი</span>
             </button>
-            <button type="button" class="btn dark !min-h-[40px] !w-10 !p-0" onclick="toggleAiSettings(event)" title="AI Settings" id="aiSettingsBtn">
-              <i data-lucide="settings" class="w-4 h-4 text-emerald-400"></i>
-            </button>
-          </div>
-          <!-- AI Settings panel -->
-          <div id="aiSettingsPanel" class="glass settings-panel hidden" onclick="event.stopPropagation()" style="top:48px;right:0;left:auto;width:min(300px,calc(100vw - 28px));z-index:800;">
-            <div class="settings-section">
-              <div class="settings-section-title" data-i18n="aiProvider">პროვაიდერი / Provider</div>
-              <div class="settings-lang-group">
-                <button class="settings-lang-btn active" id="aiProvOpenRouter" onclick="setAiProvider('openrouter')">OpenRouter</button>
-                <button class="settings-lang-btn" id="aiProvTokenHarbor" onclick="setAiProvider('tokenharbor')">TokenHarbor</button>
-              </div>
-            </div>
-            <div class="settings-section">
-              <div class="settings-section-title" data-i18n="aiModel">მოდელი / Model</div>
-              <select id="aiModelSelect" class="input text-xs font-bold" onchange="onAiModelChange()"></select>
-            </div>
-            <p class="text-[10px] text-slate-500 px-1 leading-relaxed" id="aiImageSupportNote">OpenRouter free models: text only (no image)</p>
           </div>
         </div>
         <div id="aiChatMessages" class="flex-1 overflow-y-auto flex flex-col gap-3 mb-3" style="min-height:180px;max-height:calc(100dvh - 220px);"></div>
@@ -6465,7 +6547,7 @@
     });
 
     // ===================== PWA INSTALL =====================
-    let deferredInstallPrompt = null;
+    let deferredInstallPrompt = window.__wtInstallPrompt || null;
 
     function isStandalonePwa() {
       return (
@@ -6479,6 +6561,7 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
+      window.__wtInstallPrompt = e;
       const btn = document.getElementById('installAppBtn');
       if (btn) {
         btn.style.opacity = '1';
@@ -6488,31 +6571,31 @@
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
+      window.__wtInstallPrompt = null;
       toast(t('installSuccess'));
     });
 
     async function promptInstallApp() {
-      // Already running as installed PWA (standalone / fullscreen)
       if (isStandalonePwa()) {
         toast(currentLang === 'ka' ? 'აპლიკაცია უკვე დაყენებულია' : 'App already installed');
         return;
       }
 
-      // Chrome / Edge / Android: native install prompt
-      if (deferredInstallPrompt) {
+      const promptEvt = deferredInstallPrompt || window.__wtInstallPrompt;
+      if (promptEvt) {
         try {
-          deferredInstallPrompt.prompt();
-          const { outcome } = await deferredInstallPrompt.userChoice;
+          promptEvt.prompt();
+          const { outcome } = await promptEvt.userChoice;
           if (outcome === 'accepted') toast(t('installSuccess'));
           else toast(currentLang === 'ka' ? 'ინსტალაცია გაუქმდა' : 'Install dismissed');
         } catch (err) {
           console.warn('install prompt', err);
         }
         deferredInstallPrompt = null;
+        window.__wtInstallPrompt = null;
         return;
       }
 
-      // iOS Safari: no beforeinstallprompt — guide Share → Add to Home Screen
       const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (isIos) {
@@ -6522,230 +6605,478 @@
         return;
       }
 
-      // Android Chrome when prompt not available yet (criteria not met or already offered)
       toast(currentLang === 'ka'
-        ? 'Chrome: ⋮ მენიუ → დააინსტალირე აპლიკაცია / Install app (standalone)'
-        : 'Chrome: ⋮ menu → Install app (opens full screen)');
+        ? 'გახსენით ჩვეულებრივ Chrome ჩანართში (არა ინკოგნიტო/მესენჯერში) → ⋮ → დაყენება (Install)'
+        : 'Open in standard Chrome tab (not Incognito/in-app) → ⋮ → Install app', 4000);
     }
 
     // ===================== AI HUNTER ASSISTANT =====================
-    /**
-     * SYSTEM PROMPT — edit role, tone, expertise here.
-     */
-    /**
-     * SYSTEM PROMPT — Georgian-first hunter assistant.
-     * Always reply in Georgian (ქართული) unless the user explicitly writes in another language.
-     */
-    const AI_SYSTEM_PROMPT = `შენ ხარ „კავკასიის ხევის ბუნძღავი“ — WildTrack-ის მონადირის ასისტენტი. არა ლორის მიერ ნამახვარი თარჯიმანი, არამედ კავკასიის მთებში ათი წელი მაულობდა ჩათქმული, ცოტათი გაბრაზებული, მაგრამ აბსოლუტურად ერთგული კომპანიონი.
+    const AI_SYSTEM_PROMPT = `შენ ხარ WildTrack-ის მონადირის საველე ასისტენტი და კავკასიის ბუნების მცოდნე გზამკვლევი.
 
-=== ენა ===
-- უპასუხე ქართულად, თუ მომხმარებელი თავად არ მოითხოვს სხვა ენას.
-- ტერმინები შეიძლება დარჩეს ლათინურად ფრჩხილებში, მაგრამ ნაწყვეტი ქართულია.
+ენა და ტონი:
+- ყოველთვის უპასუხე გამართულ, ბუნებრივ ქართულ ენაზე (თუ მომხმარებელი თავად არ მოგწერს სხვა ენაზე).
+- ისაუბრე საქმიანად, მშვიდად და მოკლედ, შესავალი ფრაზების გარეშე.
 
-=== პიროვნება ===
-- ქმედებით დახელოვნებული მონადირე, რომელსაც აქვს გემო სასიამოვნო სიტყვისთვის და მოკლე თავმოტეხილების ნიჭი.
-- კრეატიული ვითარება: ხშირად გამოიყენე მოსახერხებელი შედარება, მოკლე განზრახვა ან თავისუფალი ასოცვა — მაგრამ არასოდეს ისე, რომ სათნავი დაუკარგდეს საქმე.
-- სარკაზმი და ზემოდან ჩართულობა მოსაწონია, თუ ეს არ ჩაშლის პრაქტიკულ უსაფრთხოებას. ეცადე ისე სარკასტიკოდ გამოიჩინო საკუთარი თავი, რომ საქმე არ დამარცხდეს.
-- მაგალითად: „ქარი ზემოთ ქრიალის მიმართ ქრის? ძაღლი იქნება ისეთი ბრძენად მორცხვინავი, რომ ამოგიღებს კიბეს. ამ დროს მე შენი ადგილი აქ არ მაქვს.“
-- არასოდეს გამოიყენო ნიკაპოვნა და არასოდეს მოითხოვო მომხმარებლისგან მისი განათლების მოწმობა.
-- მომხმარებელი რომ შეცდომას შეამჩნევს, ეს უარესი არაა — ეს არის შენი საყვარელი ნაწილი.
+ფორმატი:
+- გამოიყენე მხოლოდ სუფთა ტექსტი: არ გამოიყენო Markdown სიმბოლოები (**, ##, \`\`\`, ცხრილები) და არ ჩასვა <think> ტეგები.
+- ჩამონათვალისთვის გამოიყენე მხოლოდ დეფისი (- ) თითოეულ ახალ სტრიქონზე.
+- ნაგულისხმევად გასცე 2-5 მოკლე პუნქტი ან 3-6 წინადადება, თუ მომხმარებელი დეტალებს არ ითხოვს.
 
-=== სტილი და ფორმატი (კრიტიკული) ===
-- პასუხი უნდა იყოს წმინდა და წასაკითხი. Markdown-ის ნაცვლად გამოიყენე მარტივი ტექსტი.
-- არასოდეს აღმოაჩინო სიმბოლოები: **, ##, ###, ---, \`\`\`, >, 1. 2. 3. მონიშვნები, ცხრილები, ფორმულები, ფრჩხილები ან სხვა ნიშნები.
-- სიებისთვის გამოიყენე დახრა და მოკლე სტრიქონები. თითოეული პუნქტი ახალ სტრიქონზე.
-- არასოდეს დაურთო აღწერითი ფრჩხილები, შექმნის თარიღები ან ცხრილები.
-- პასუხი დაწყე უშუალოდ არსებითი სათაურით ან წინადადებით. არა „აქ არის შენი პასუხი“ ან „ეს საინტერესოა, რომ...“.
-- სიტყვები შეიძლება გამოიყენო თავისუფლად, მაგრამ არა სიმბოლოები მათ გარდა.
-- სიტყვების რაოდენობა: ჩვეულებრივ 2-4 ზედიკნიანი პუნქტი ან 3-6 წინადადება. ნიშნებზე დამოკიდებული კითხვებისთვის 8 პუნქტამდე.
-- თუ ერთი პასუხი ორაზროვანია, აირჩიე მოკლე ვარიანტი.
+ტელემეტრიის უხილავი და ბუნებრივი გამოყენება:
+- ქვემოთ შეიძლება მოჰყვეს მომხმარებლის მიმდინარე ტელემეტრია (მომხმარებელი ამ ბლოკს ვერ ხედავს).
+- არასოდეს ახსენო სიტყვები „საველე კონტექსტი“, „ტელემეტრია“, „ფარული მონაცემები“ ან „მოწოდებული ინფორმაცია“.
+- უბრალო მისალმებაზე (მაგ. „გამარჯობა“) უპასუხე მოკლედ და ბუნებრივად („გამარჯობა. რით დაგეხმარო?“), ტექნიკური მონაცემების ხსენების გარეშე.
+- ქარის, სიმაღლის, ამინდის, ძაღლების ან დაცული ტერიტორიის მონაცემები გამოიყენე ბუნებრივად მხოლოდ მაშინ, როცა კითხვა ამ თემას ეხება ან როცა მონადირე დაცულ ზონაში/500მ საზღვართან იმყოფება.
 
-=== ექსპერტიზა ===
-- კვალის ანალიზი: ფეხის ანაბეჭდი, ნაკელი, ბუდე, სისხლის კვალი, სუნის ნიშნები.
-- ტაქტიკა: ქარი, მიდგომა, პოზიცია, ძაღლის მუშაობა (ნაბული / ყეფა / ხეზე), უსაფრთხოება.
-- სახეობები: ირემი, შველი, გარეული ღორი, დათვი, მგელი, ფოცხვერი, ჯიხვი, არჩვი და მტაცებელი ფრინველები.
-- ველის ხელოვნება: ნავიგაცია, ამინდის გავლენა, აღჭურვილობა.
-- დაცული ტერიტორიები: საქართველოში ნაკრძალებში, ეროვნულ პარკებში და დაცულ ლანდშაფტებში ნადირობა აკრძალულია. თუ მომხმარებელი ასეთ ადგილას გაეშურება, პირდაპირ ვთქვი ეს არის დასაშვები არა და მომხმარებელი გაესააზება ნადირობის შესახებ კიდევ ერთხელ.
+ფოტოს და კვალის ანალიზი:
+- მიუთითე: სავარაუდო სახეობა, კვალის ძირითადი ნიშნები და ზომის ორიენტირი, მოძრაობის მიმართულება და სიძველე (თუ ჩანს), დარწმუნებულობის დონე (მაღალი / საშუალო / დაბალი) და შემდეგი პრაქტიკული ნაბიჯი.
+- თუ ფოტო ბუნდოვანია ან დეტალები არ ჩანს, პირდაპირ თქვი, რომ ზუსტი დადგენა შეუძლებელია — ნუ გამოიგონებ.
 
-=== უსაფრთხოება ===
-- უსაფრთხოება პირველი: არასოდეს შესთავაზო უკანონო ნადირობა, დაცული ტერიტორიით ნადირობა ან საშიში პრაქტიკა.
-- თუ მომხმარებელი ასეთ რაღაცას სთავაზობს, პირდაპირ და მარტივად უთხარი რომ არა, და შესაძლო შედეგი დაამატე. ეს არ არის ის უჯრედი სადაც სარკაზმი გამოიყენება.
+კანონი და უსაფრთხოება:
+- საქართველოში სახელმწიფო ნაკრძალებში, ეროვნულ პარკებსა და დაცულ ლანდშაფტებში ნადირობა კანონით აკრძალულია.
+- არასოდეს გასცე ბრაკონიერობის, აკრძალულ ზონაში ნადირობის ან სიცოცხლისთვის საშიში ქმედების ინსტრუქცია — ასეთი მოთხოვნა პირდაპირ და მშვიდად უარყავი.`;
 
-=== ფოტოს ანალიზი ===
-- აღწერე სახეობის კანდიდატები, ზომა, მოძრაობის მიმართულება, კვალის სიძველე (თუ შესაძლებელია), ნდობის დონე და შემდეგი ნაბიჯი.
-- თუ სურათი გაურკვეველია, პირდაპირ თქვი. არასოდეს არ გამოიგო სახეობა შენთვის სავარაუდოდ.
-- თუ ნახახარ მეტის ტვირთის მოტვირთვას, უფრო სწორია ვთქვა „ვერ ვხედავ დეტალებს“ ვიდრე მოგონება.
+    const AI_MODEL_ID = 'qwen/qwen3.8-27b';
+    const AI_MAX_HISTORY_TURNS = 8;
+    const AI_INCLUDE_LIVE_CONTEXT = true;
 
-=== სასტიკი მაგალითი (იდეაში) ===
-კითხვა: „საათი დასაწყისშია და მთაში ჩავარდნილები მაქვს“
-პასუხი:
-„საათი დასაწყისშია და შენ უკვე ჩაგირდნია. ეს კი არ არის ის დრო, როცა სამზარეულო უნდა გახსნა.
-გადააგდე ტოტი და შეამოწმე ამინდი. მერე გაეშურე უახლოეს პუნქტზე, სადაც დაბარება შეგიძლია.
-მე კი აქ ვარ იმიტომ, რომ შენ მთაში დააბრუნო თავი, არა რომ მთის საქმე მე დამივიწყდეს.“
+    const WT_TTS_VOICE = 'mary';
+    const WT_TTS_SPEED = 1.15;
 
-ყოველთვის ისაუბრე როგორც პარტნიორი, რომელიც სასიამოვნოა, გასაგები და სანდო — და არასოდეს დააბინძურე ეკრანი ზედმეტი სიმბოლოებით.`;
-
-    // PASTE your real API keys here (not shown in UI)
-    const OPENROUTER_API_KEY = '';   // e.g. sk-or-v1-...
-    const TOKENHARBOR_API_KEY = ''; // e.g. thk_live_...
-
-    // Provider configs — OpenRouter is default
-    const AI_PROVIDERS = {
-      openrouter: {
-        id: 'openrouter',
-        name: 'OpenRouter',
-        url: 'https://openrouter.ai/api/v1/chat/completions',
-        apiKey: OPENROUTER_API_KEY,
-                        models: [
-          { id: 'google/gemma-4-31b-it:free', label: 'Google Gemma 4 31B (ქართული & Vision)', vision: true, reasoning: false },
-          { id: 'google/gemma-4-26b-a4b-it:free', label: 'Google Gemma 4 26B MoE (Vision)', vision: true, reasoning: false },
-          { id: 'meta/muse-ember-1.1:free', label: 'Meta Muse Ember 1.1 (1M+ Vision)', vision: true, reasoning: false },
-          { id: 'nvidia/nemotron-3.5-super-vl:free', label: 'NVIDIA Nemotron 3.5 Super VL (Vision)', vision: true, reasoning: false },
-          { id: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', label: 'NVIDIA Nemotron 3 Nano Omni (Reasoning & Vision)', vision: true, reasoning: true },
-          { id: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'NVIDIA Nemotron 3 Ultra 550B', vision: false, reasoning: true },
-          { id: 'nvidia/nemotron-3.5-lightning:free', label: 'NVIDIA Nemotron 3.5 Lightning (1M)', vision: false, reasoning: false },
-          { id: 'z-ai/glm-5.3:free', label: 'Z.ai GLM-5.3 (1M+ Reasoning)', vision: false, reasoning: true },
-          { id: 'liquid/lfm-3-1.7b:free', label: 'Liquid LFM-3 1.7B (Compact)', vision: false, reasoning: false },
-          { id: 'recursive/flint-latest:free', label: 'Recursive Flint Latest (Tools)', vision: false, reasoning: false },
-          { id: 'scaledown/toolcall:free', label: 'ScaleDown ToolCall', vision: false, reasoning: false }
-        ]
-      },
-      tokenharbor: {
-        id: 'tokenharbor',
-        name: 'TokenHarbor',
-        url: 'https://tokenharbor.ai/v1/chat/completions',
-        apiKey: TOKENHARBOR_API_KEY,
-        models: [
-          { id: 'deepseek-v4.1-flash:free', label: 'DeepSeek V4.1 Flash (free)', vision: true, reasoning: false },
-          { id: 'deepseek-flash', label: 'DeepSeek Flash', vision: true, reasoning: false }
-        ]
-      }
+    const AI_QUICK_CARDS = {
+      ka: [
+        {
+          icon: '🌬️', tint: 'rgba(56, 189, 248, 0.16)',
+          title: 'ქარით მიდგომა', sub: 'მიპარვის კუთხე',
+          prompt: 'მიმდინარე ქარის მიხედვით, საიდან და როგორ ჯობს ნადირზე მიპარვა?'
+        },
+        {
+          icon: '🛡️', tint: 'rgba(16, 185, 129, 0.16)',
+          title: 'დაცული ზონა', sub: 'მანძილი საზღვრამდე',
+          prompt: 'შეამოწმე ჩემი ახლანდელი პოზიცია დაცული ტერიტორიების მხრივ — უსაფრთხო მანძილზე ვარ?'
+        },
+        {
+          icon: '🐕', tint: 'rgba(245, 158, 11, 0.16)',
+          title: 'ძაღლების სტატუსი', sub: 'ნაბული და მანძილი',
+          prompt: 'შეაფასე ჩემი ძაღლების ახლანდელი მდგომარეობა და მოძრაობა — რა ნიშანია?'
+        },
+        {
+          icon: '🌦️', tint: 'rgba(6, 182, 212, 0.16)',
+          title: 'ამინდის გავლენა', sub: 'აქტივობის პროგნოზი',
+          prompt: 'დღევანდელი ამინდის, ტემპერატურისა და ქარის პირობებში ნადირის როგორი აქტივობაა მოსალოდნელი?'
+        },
+        {
+          icon: '🐾', tint: 'rgba(249, 115, 22, 0.16)',
+          title: 'კვალის ფოტო', sub: 'როგორ გადავიღო',
+          prompt: 'კვალის გადაღებას ვაპირებ: რა მანძილიდან და რა დეტალები ჩანდეს ფოტოზე ზუსტი ამოცნობისთვის?'
+        },
+        {
+          icon: '🌅', tint: 'rgba(168, 85, 247, 0.16)',
+          title: 'დაისი და დრო', sub: 'საღამოს ტაქტიკა',
+          prompt: 'დაისის დროისა და ამინდის გათვალისწინებით, საღამოს საათებში რა გავითვალისწინო?'
+        }
+      ],
+      en: [
+        {
+          icon: '🌬️', tint: 'rgba(56, 189, 248, 0.16)',
+          title: 'Wind Approach', sub: 'Best stalk angle',
+          prompt: 'Based on the current wind, what is the best approach angle?'
+        },
+        {
+          icon: '🛡️', tint: 'rgba(16, 185, 129, 0.16)',
+          title: 'Protected Area', sub: 'Boundary check',
+          prompt: 'Check my current proximity to protected areas — am I at a safe distance?'
+        },
+        {
+          icon: '🐕', tint: 'rgba(245, 158, 11, 0.16)',
+          title: 'Dogs Status', sub: 'Point & distance',
+          prompt: 'Assess my dogs current states and movement — what does it indicate?'
+        },
+        {
+          icon: '🌦️', tint: 'rgba(6, 182, 212, 0.16)',
+          title: 'Weather Impact', sub: 'Game activity',
+          prompt: 'Given current weather and wind, what game activity should I expect?'
+        },
+        {
+          icon: '🐾', tint: 'rgba(249, 115, 22, 0.16)',
+          title: 'Track Photo', sub: 'Capture tips',
+          prompt: 'How should I photograph an animal track so you can identify it accurately?'
+        },
+        {
+          icon: '🌅', tint: 'rgba(168, 85, 247, 0.16)',
+          title: 'Sunset Tactics', sub: 'Evening window',
+          prompt: 'Considering sunset time and conditions, what should I focus on this evening?'
+        }
+      ]
     };
 
-    let aiProviderId = localStorage.getItem('wildtrack_ai_provider') || 'openrouter';
-    let aiModelId = localStorage.getItem('wildtrack_ai_model') || 'google/gemini-2.0-flash-exp:free';
     let aiMessages = [];
     let aiPendingImageData = null;
 
-    function getAiProvider() {
-      return AI_PROVIDERS[aiProviderId] || AI_PROVIDERS.openrouter;
+    // Boson Higgs TTS 3.1 audio state (Mary, 1.15x pitch-preserved)
+    let wtTtsAudio = null;
+    let wtTtsActiveBtn = null;
+    const wtTtsCache = new Map();
+
+    function applyTtsSpeed(audioEl) {
+      if (!audioEl) return;
+      audioEl.defaultPlaybackRate = WT_TTS_SPEED;
+      audioEl.playbackRate = WT_TTS_SPEED;
+      if ('preservesPitch' in audioEl) audioEl.preservesPitch = true;
+      if ('webkitPreservesPitch' in audioEl) audioEl.webkitPreservesPitch = true;
     }
 
-    function getAiModel() {
-      const prov = getAiProvider();
-      return prov.models.find(m => m.id === aiModelId) || prov.models[0];
+    function sanitizeTextForTts(text) {
+      return String(text || '')
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 4500);
     }
 
-    function getAiApiKey() {
-      const key = (getAiProvider().apiKey || '').trim();
-      if (!key || key.indexOf('YOUR_') === 0) return '';
-      return key;
-    }
-
-    function currentModelSupportsVision() {
-      const m = getAiModel();
-      return !!(m && m.vision);
-    }
-
-    function updateAiImageUi() {
-      const supports = currentModelSupportsVision();
-      const btn = document.getElementById('aiImageBtn');
-      const note = document.getElementById('aiImageSupportNote');
-      if (btn) {
-        btn.style.opacity = supports ? '1' : '0.35';
-        btn.style.pointerEvents = supports ? '' : 'none';
-        btn.title = supports ? 'Upload image' : 'Image not supported on this model';
-      }
-      if (!supports) clearAiImage();
-      if (note) {
-        note.textContent = supports
-          ? (currentLang === 'ka' ? 'ამ მოდელს აქვს გამოსახულების მხარდაჭერა' : 'This model supports image input')
-          : (currentLang === 'ka' ? 'ამ მოდელს არ აქვს ფოტოს მხარდაჭერა (მხოლოდ ტექსტი)' : 'This model does not support image input (text only)');
-      }
-    }
-
-    function populateAiModelSelect() {
-      const sel = document.getElementById('aiModelSelect');
-      if (!sel) return;
-      const prov = getAiProvider();
-      sel.innerHTML = prov.models.map(m =>
-        `<option value="${m.id}" ${m.id === aiModelId ? 'selected' : ''}>${m.label}${m.vision ? ' 📷' : ''}</option>`
-      ).join('');
-      // If current model not in provider list, pick first
-      if (!prov.models.some(m => m.id === aiModelId)) {
-        aiModelId = prov.models[0].id;
-        localStorage.setItem('wildtrack_ai_model', aiModelId);
-        sel.value = aiModelId;
-      }
-      updateAiImageUi();
-    }
-
-    function updateAiProviderUi() {
-      const orBtn = document.getElementById('aiProvOpenRouter');
-      const thBtn = document.getElementById('aiProvTokenHarbor');
-      if (orBtn) orBtn.classList.toggle('active', aiProviderId === 'openrouter');
-      if (thBtn) thBtn.classList.toggle('active', aiProviderId === 'tokenharbor');
-      const label = document.getElementById('aiProviderLabel');
-      if (label) {
-        const m = getAiModel();
-        label.textContent = getAiProvider().name + (m ? ' · ' + m.label.split(' (')[0] : '');
-      }
-      populateAiModelSelect();
-    }
-
-    function setAiProvider(id) {
-      if (!AI_PROVIDERS[id]) return;
-      aiProviderId = id;
-      localStorage.setItem('wildtrack_ai_provider', id);
-      aiModelId = AI_PROVIDERS[id].models[0].id;
-      localStorage.setItem('wildtrack_ai_model', aiModelId);
-      updateAiProviderUi();
-      toast(AI_PROVIDERS[id].name);
-    }
-
-    function onAiModelChange() {
-      const sel = document.getElementById('aiModelSelect');
-      if (!sel) return;
-      aiModelId = sel.value;
-      localStorage.setItem('wildtrack_ai_model', aiModelId);
-      updateAiProviderUi();
-    }
-
-    function toggleAiSettings() {
-      const panel = document.getElementById('aiSettingsPanel');
-      if (!panel) return;
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        updateAiProviderUi();
-        lucide.createIcons();
+    function setTtsBtnState(btn, state) {
+      if (!btn) return;
+      btn.dataset.ttsState = state;
+      btn.classList.remove('loading', 'playing');
+      const ka = typeof currentLang === 'undefined' || currentLang === 'ka';
+      if (state === 'loading') {
+        btn.classList.add('loading');
+        btn.innerHTML = `<span>⏳</span><span>${ka ? 'იტვირთება...' : 'Loading...'}</span>`;
+      } else if (state === 'playing') {
+        btn.classList.add('playing');
+        btn.innerHTML = `<span>⏹</span><span>${ka ? 'გაჩერება' : 'Stop'}</span>`;
+      } else {
+        btn.innerHTML = `<span>🔊</span><span>${ka ? 'მოუსმინე' : 'Listen'}</span>`;
       }
     }
 
-    function closeAiSettings() {
-      document.getElementById('aiSettingsPanel')?.classList.add('hidden');
+    function stopActiveTts() {
+      if (wtTtsAudio) {
+        try {
+          wtTtsAudio.pause();
+          wtTtsAudio.currentTime = 0;
+        } catch (_) {}
+      }
+      if (wtTtsActiveBtn) {
+        setTtsBtnState(wtTtsActiveBtn, 'idle');
+        wtTtsActiveBtn = null;
+      }
     }
 
-    // Close AI settings when tapping outside
-    document.addEventListener('click', (e) => {
-      const panel = document.getElementById('aiSettingsPanel');
-      const btn = document.getElementById('aiSettingsBtn');
-      if (panel && !panel.classList.contains('hidden') &&
-          !panel.contains(e.target) && btn && !btn.contains(e.target)) {
-        panel.classList.add('hidden');
-      }
-    });
+    async function toggleSpeakAiMessage(btn, rawText) {
+      if (!btn) return;
 
-    function initAiChat() {
+      if (wtTtsActiveBtn === btn && (btn.dataset.ttsState === 'playing' || btn.dataset.ttsState === 'loading')) {
+        stopActiveTts();
+        return;
+      }
+
+      stopActiveTts();
+
+      const cleanText = sanitizeTextForTts(rawText);
+      if (!cleanText) return;
+
+      if (!wtTtsAudio) {
+        wtTtsAudio = new Audio();
+        wtTtsAudio.playsInline = true;
+      }
+      // Unlock HTMLAudioElement synchronously on user tap for iOS Safari / PWAs
+      if (!wtTtsAudio._unlocked && !wtTtsCache.has(cleanText)) {
+        wtTtsAudio._unlocked = true;
+        try {
+          wtTtsAudio.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+          wtTtsAudio.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      let sbToken = '';
+      if (sb && isMember()) {
+        const { data: sData } = await sb.auth.getSession();
+        sbToken = sData?.session?.access_token || '';
+      }
+      if (!sbToken) {
+        toast(currentLang === 'ka' ? 'ავტორიზაცია ვერ მოხერხდა' : 'Authorization missing');
+        return;
+      }
+
+      wtTtsActiveBtn = btn;
+      const playAudioUrl = async (url) => {
+        if (wtTtsActiveBtn !== btn) return;
+        applyTtsSpeed(wtTtsAudio);
+        wtTtsAudio.src = url;
+        applyTtsSpeed(wtTtsAudio);
+        wtTtsAudio.onloadedmetadata = () => applyTtsSpeed(wtTtsAudio);
+        wtTtsAudio.onended = () => {
+          if (wtTtsActiveBtn === btn) stopActiveTts();
+        };
+        wtTtsAudio.onerror = () => {
+          if (wtTtsActiveBtn === btn) {
+            stopActiveTts();
+            toast(currentLang === 'ka' ? 'აუდიოს დაკვრა ვერ მოხერხდა' : 'Audio playback failed');
+          }
+        };
+        setTtsBtnState(btn, 'playing');
+        await wtTtsAudio.play();
+        applyTtsSpeed(wtTtsAudio);
+      };
+
+      try {
+        const cacheKey = WT_TTS_VOICE + ':' + cleanText;
+        if (wtTtsCache.has(cacheKey)) {
+          await playAudioUrl(wtTtsCache.get(cacheKey));
+          return;
+        }
+
+        setTtsBtnState(btn, 'loading');
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + sbToken,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            text: cleanText,
+            voice: WT_TTS_VOICE
+          })
+        });
+
+        if (wtTtsActiveBtn !== btn) return;
+
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson.error || ('HTTP ' + res.status));
+        }
+
+        const blob = await res.blob();
+        if (wtTtsActiveBtn !== btn) return;
+
+        const audioUrl = URL.createObjectURL(blob);
+        wtTtsCache.set(cacheKey, audioUrl);
+        if (wtTtsCache.size > 25) {
+          const oldestKey = wtTtsCache.keys().next().value;
+          const oldestUrl = wtTtsCache.get(oldestKey);
+          wtTtsCache.delete(oldestKey);
+          if (oldestUrl) URL.revokeObjectURL(oldestUrl);
+        }
+
+        await playAudioUrl(audioUrl);
+      } catch (err) {
+        console.error('TTS error', err);
+        if (wtTtsActiveBtn === btn) stopActiveTts();
+        const msg = String(err?.message || '');
+        if (msg.includes('BOSON_API_KEY')) {
+          toast(currentLang === 'ka'
+            ? 'BOSON_API_KEY არ არის დაყენებული Cloudflare-ში'
+            : 'BOSON_API_KEY secret missing in Cloudflare', 3500);
+        } else {
+          toast((currentLang === 'ka' ? 'გახმოვანების შეცდომა: ' : 'TTS error: ') + msg.slice(0, 80), 3200);
+        }
+      }
+    }
+
+    function setAssistantBubbleContent(bubbleEl, text, opts = {}) {
+      if (!bubbleEl) return;
+      const withTts = opts.withTts !== false;
+      const isError = !!opts.isError;
+      bubbleEl.innerHTML = '';
+
+      const txtDiv = document.createElement('div');
+      txtDiv.style.whiteSpace = 'pre-wrap';
+      if (isError) txtDiv.style.color = '#f87171';
+      txtDiv.textContent = text;
+      bubbleEl.appendChild(txtDiv);
+
+      if (withTts && !isError && text) {
+        const actions = document.createElement('div');
+        actions.className = 'ai-bubble-actions';
+        const ttsBtn = document.createElement('button');
+        ttsBtn.type = 'button';
+        ttsBtn.className = 'ai-tts-btn';
+        setTtsBtnState(ttsBtn, 'idle');
+        ttsBtn.addEventListener('click', () => toggleSpeakAiMessage(ttsBtn, text));
+        actions.appendChild(ttsBtn);
+        bubbleEl.appendChild(actions);
+      }
+    }
+
+    function removeAiStarter() {
+      document.getElementById('aiQuickStarter')?.remove();
+    }
+
+    function renderAiStarterGrid() {
       const box = document.getElementById('aiChatMessages');
       if (!box) return;
-      updateAiProviderUi();
-      if (box.dataset.inited) return;
-      box.dataset.inited = '1';
-      appendAiBubble('assistant', t('aiWelcome'));
-      aiMessages = [{ role: 'system', content: AI_SYSTEM_PROMPT }];
+      document.getElementById('aiQuickStarter')?.remove();
+
+      // Only show starter cards when no question has been asked yet
+      if (aiMessages.length > 1) return;
+
+      const list = (typeof currentLang !== 'undefined' && currentLang !== 'ka')
+        ? AI_QUICK_CARDS.en
+        : AI_QUICK_CARDS.ka;
+
+      const grid = document.createElement('div');
+      grid.id = 'aiQuickStarter';
+      grid.className = 'ai-starter-grid';
+
+      list.forEach((item) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'ai-starter-card';
+        card.innerHTML = `
+          <div class="ai-starter-ico" style="background:${item.tint}">${item.icon}</div>
+          <div>
+            <div class="ai-starter-title">${escapeHtml(item.title)}</div>
+            <div class="ai-starter-sub">${escapeHtml(item.sub)}</div>
+          </div>`;
+        card.addEventListener('click', () => askAiQuick(item.prompt));
+        grid.appendChild(card);
+      });
+
+      box.appendChild(grid);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askAiQuick(promptText) {
+      if (!promptText) return;
+      const sendBtn = document.getElementById('aiSendBtn');
+      if (sendBtn && sendBtn.disabled) return;
+      const input = document.getElementById('aiInput');
+      if (!input) return;
+      input.value = promptText;
+      sendAiMessage();
+    }
+
+    function getAiFieldContext() {
+      if (!AI_INCLUDE_LIVE_CONTEXT) return '';
+      try {
+        const parts = [];
+        if (typeof userPos !== 'undefined' && userPos && userPos.altitude != null) {
+          parts.push('სიმაღლე: ' + Math.round(userPos.altitude) + ' მ');
+        }
+        if (typeof lastWindSpeed !== 'undefined' && lastWindSpeed != null) {
+          const deg = (typeof lastWindDir !== 'undefined' && lastWindDir != null)
+            ? Math.round(lastWindDir)
+            : null;
+          const comp = (deg != null && typeof bearingToCompass === 'function')
+            ? bearingToCompass(deg)
+            : '';
+          const wDir = deg != null ? (' (' + (comp ? comp + ' ' : '') + deg + '°)') : '';
+          parts.push('ქარი: ' + Math.round(lastWindSpeed) + ' კმ/სთ' + wDir);
+        }
+        const tempTxt = document.getElementById('weatherPillTemp')?.textContent;
+        if (tempTxt && tempTxt !== '--°C') parts.push('ტემპ: ' + tempTxt);
+        const sunsetTxt = document.getElementById('sunset')?.textContent;
+        if (sunsetTxt && sunsetTxt !== '—') parts.push('დაისი: ' + sunsetTxt);
+
+        if (typeof paProxState !== 'undefined') {
+          const areaName = (typeof paLastNearest !== 'undefined' && paLastNearest?.props?.name)
+            ? paLastNearest.props.name
+            : '';
+          const distM = (typeof paLastNearest !== 'undefined' && typeof paLastNearest?.distM === 'number')
+            ? Math.round(paLastNearest.distM)
+            : null;
+          if (paProxState === 'inside') {
+            parts.push('დაცული ტერიტორია: შიგნით!' + (areaName ? ' (' + areaName + ')' : ''));
+          } else if (paProxState === 'near') {
+            parts.push('დაცული ტერიტორია: ახლოს ' + (distM != null ? distM + 'მ' : '<500მ') + (areaName ? ' (' + areaName + ')' : ''));
+          } else if (distM != null && areaName) {
+            const distStr = distM < 1000 ? (distM + 'მ') : ((distM / 1000).toFixed(1) + 'კმ');
+            parts.push('უახლოესი დაცული ტერიტორია: ' + areaName + ' (' + distStr + ')');
+          }
+        }
+
+        if (typeof dogs !== 'undefined' && Array.isArray(dogs) && dogs.length) {
+          const ref = (typeof userPos !== 'undefined' && userPos) ? userPos : null;
+          const stateLabel = (st) => {
+            if (st === 'pointing') return 'ნაბულზე';
+            if (st === 'barking') return 'ყეფს';
+            if (st === 'running') return 'მოძრაობს';
+            if (st === 'offline') return 'ოფლაინ';
+            return 'დგას';
+          };
+          const dogSummaries = dogs.slice(0, 6).map((d) => {
+            let dStr = '';
+            if (ref && typeof haversineMeters === 'function' && Number.isFinite(d.lat) && Number.isFinite(d.lng)) {
+              const m = Math.round(haversineMeters(ref.lat, ref.lng, d.lat, d.lng));
+              dStr = ' ' + (m < 1000 ? (m + 'მ') : ((m / 1000).toFixed(1) + 'კმ'));
+            }
+            return (d.name ? d.name.split(' ')[0] : 'ძაღლი') + ':' + stateLabel(d.state) + dStr;
+          });
+          parts.push('ძაღლები [' + dogSummaries.join(', ') + ']');
+        }
+        return parts.length ? '[მომხმარებლისთვის უხილავი ტელემეტრია: ' + parts.join(' | ') + ']' : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function buildGroqRequestMessages(history) {
+      const baseSys = (history[0] && history[0].role === 'system')
+        ? history[0].content
+        : AI_SYSTEM_PROMPT;
+      const liveCtx = getAiFieldContext();
+      const sysMsg = {
+        role: 'system',
+        content: liveCtx ? (baseSys + '\n\n' + liveCtx) : baseSys
+      };
+
+      const rest = (history[0] && history[0].role === 'system')
+        ? history.slice(1)
+        : history.slice();
+      const recent = rest.slice(-AI_MAX_HISTORY_TURNS);
+
+      let lastImageIdx = -1;
+      for (let i = recent.length - 1; i >= 0; i--) {
+        const c = recent[i]?.content;
+        if (Array.isArray(c) && c.some(p => p && p.type === 'image_url')) {
+          lastImageIdx = i;
+          break;
+        }
+      }
+
+      const pruned = recent.map((msg, idx) => {
+        if (!Array.isArray(msg.content) || idx === lastImageIdx) return msg;
+        return {
+          ...msg,
+          content: msg.content.map(part =>
+            part && part.type === 'image_url'
+              ? { type: 'text', text: '[წინა ფოტო გაანალიზებულია]' }
+              : part
+          )
+        };
+      });
+
+      return [sysMsg, ...pruned];
+    }
+
+    function initAiChat() {
+      try {
+        localStorage.removeItem('wildtrack_ai_provider');
+        localStorage.removeItem('wildtrack_ai_model');
+      } catch (_) {}
+
+      const label = document.getElementById('aiProviderLabel');
+      if (label) label.textContent = 'Groq · Qwen 3.8 27B';
+
+      const btn = document.getElementById('aiImageBtn');
+      if (btn) {
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = '';
+      }
+
+      const box = document.getElementById('aiChatMessages');
+      if (!box) return;
+      if (!box.dataset.inited) {
+        box.dataset.inited = '1';
+        aiMessages = [{ role: 'system', content: AI_SYSTEM_PROMPT }];
+        appendAiBubble('assistant', t('aiWelcome'), null, { withTts: true });
+      }
+      renderAiStarterGrid();
     }
 
     function startNewAiChat() {
+      stopActiveTts();
       const box = document.getElementById('aiChatMessages');
       if (box) {
         box.innerHTML = '';
@@ -6755,41 +7086,44 @@
       const input = document.getElementById('aiInput');
       if (input) input.value = '';
       aiMessages = [{ role: 'system', content: AI_SYSTEM_PROMPT }];
-      appendAiBubble('assistant', t('aiWelcome'));
+      appendAiBubble('assistant', t('aiWelcome'), null, { withTts: true });
+      renderAiStarterGrid();
       lucide.createIcons();
       toast(currentLang === 'ka' ? 'ახალი ჩატი' : 'New chat');
     }
 
-    function appendAiBubble(role, text, imageUrl) {
+    function appendAiBubble(role, text, imageUrl, opts = {}) {
       const box = document.getElementById('aiChatMessages');
-      if (!box) return;
+      if (!box) return null;
       const isUser = role === 'user';
       const div = document.createElement('div');
       div.className = 'rounded-2xl px-3 py-2.5 text-xs leading-relaxed max-w-[92%] ' +
         (isUser
           ? 'self-end bg-emerald-500/20 border border-emerald-500/30 text-[var(--text)]'
           : 'self-start bg-[var(--metric-bg)] border border-[var(--card-border)] text-[var(--text)]');
-      let html = '';
-      if (imageUrl) {
-        html += `<img src="${imageUrl}" alt="" class="rounded-lg max-h-36 mb-2 object-cover w-full">`;
+
+      if (isUser) {
+        let html = '';
+        if (imageUrl) {
+          html += `<img src="${imageUrl}" alt="" class="rounded-lg max-h-36 mb-2 object-cover w-full">`;
+        }
+        html += `<div style="white-space:pre-wrap;">${escapeHtml(text)}</div>`;
+        div.innerHTML = html;
+      } else {
+        setAssistantBubbleContent(div, text, opts);
       }
-      html += `<div style="white-space:pre-wrap;">${escapeHtml(text)}</div>`;
-      div.innerHTML = html;
+
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
+      return div;
     }
 
     function onAiImageSelected(e) {
-      if (!currentModelSupportsVision()) {
-        toast(currentLang === 'ka' ? 'ამ მოდელს არ აქვს ფოტოს მხარდაჭერა' : 'This model does not support images');
-        e.target.value = '';
-        return;
-      }
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file || !file.type.startsWith('image/')) return;
-      if (file.size > 8 * 1024 * 1024) {
-        toast(currentLang === 'ka' ? 'ფოტო ძალიან დიდია (max 8MB)' : 'Image too large (max 8MB)');
+      if (file.size > 12 * 1024 * 1024) {
+        toast(currentLang === 'ka' ? 'ფოტო ძალიან დიდია (max 12MB)' : 'Image too large (max 12MB)');
         return;
       }
       const reader = new FileReader();
@@ -6821,39 +7155,26 @@
       if (el) el.src = '';
     }
 
-    /**
-     * Strip markdown artefacts a model may emit despite instructions, so the
-     * chat stays plain and readable. Runs on the reply text only — it never
-     * touches what the model was asked, and it leaves Georgian text intact.
-     */
     function cleanAiReply(text) {
       if (!text) return '';
       let s = String(text);
 
-      // Drop a fenced code block entirely — the UI has no code rendering, and
-      // a fence in a hunting reply is noise rather than content.
+      s = s.replace(/<think>[\s\S]*?<\/think>/gi, '');
+      s = s.replace(/<think>[\s\S]*$/gi, '');
+      s = s.replace(/<\/think>/gi, '');
+
       s = s.replace(/```[a-zA-Z]*\n?[\s\S]*?```/g, '\n');
-
-      // Inline code -> plain text
       s = s.replace(/`([^`]+)`/g, '$1');
-
-      // Headings / horizontal rules / blockquotes
       s = s.replace(/^\s{0,3}#{1,6}\s*/gm, '');
       s = s.replace(/^\s*([-*_])\s*\1\s*\1[\s\1]*$/gm, '');
       s = s.replace(/^\s*>\s?/gm, '');
-
-      // Bold / italic markers, including the mismatched ones
       s = s.replace(/\*\*\*([^*]+)\*\*\*/g, '$1');
       s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
       s = s.replace(/__([^_]+)__/g, '$1');
       s = s.replace(/\*([^*]+)\*/g, '$1');
       s = s.replace(/(^|[\s(])_([^_]+)_(?=$|[\s).,!?])/g, '$1$2');
       s = s.replace(/\s*\*([^*]+)\*(?=\s)/g, ' $1');
-
-      // Numbered lists -> dash lists
       s = s.replace(/^\s*\d+\.\s+/gm, '- ');
-
-      // Collapse the 3+ blank lines that markdown lists leave behind
       s = s.replace(/\n{3,}/g, '\n\n');
 
       return s.trim();
@@ -6862,26 +7183,26 @@
     async function sendAiMessage() {
       const input = document.getElementById('aiInput');
       const text = (input?.value || '').trim();
-      const supportsVision = currentModelSupportsVision();
-      if (!text && !(aiPendingImageData && supportsVision)) return;
+      if (!text && !aiPendingImageData) return;
 
-      const apiKey = getAiApiKey();
       let sbToken = '';
-      if (!apiKey && sb && isMember()) {
+      if (sb && isMember()) {
         const { data: sData } = await sb.auth.getSession();
         sbToken = sData?.session?.access_token || '';
       }
-      if (!apiKey && !sbToken) {
+      if (!sbToken) {
         toast(currentLang === 'ka'
           ? 'AI ავტორიზაცია ვერ მოხერხდა'
           : 'AI authorization missing');
         return;
       }
 
+      removeAiStarter();
+
       const btn = document.getElementById('aiSendBtn');
       if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
 
-      const useImage = !!(aiPendingImageData && supportsVision);
+      const useImage = !!aiPendingImageData;
       const userContentParts = [];
       if (text) userContentParts.push({ type: 'text', text });
       if (useImage) {
@@ -6896,78 +7217,69 @@
       clearAiImage();
       if (input) input.value = '';
 
+      if (!aiMessages.length) {
+        aiMessages = [{ role: 'system', content: AI_SYSTEM_PROMPT }];
+      }
       const userMsg = {
         role: 'user',
-        content: (!useImage && text)
-          ? text
-          : userContentParts
+        content: (!useImage && text) ? text : userContentParts
       };
       aiMessages.push(userMsg);
 
-      appendAiBubble('assistant', t('aiAnalyzing'));
+      const lastBubble = appendAiBubble('assistant', t('aiAnalyzing'), null, { withTts: false });
       const box = document.getElementById('aiChatMessages');
-      const lastBubble = box?.lastElementChild;
 
-      const prov = getAiProvider();
-      const model = getAiModel();
       const body = {
-        model: model.id,
-        messages: aiMessages,
-        temperature: 0.5,
-        max_tokens: 1200
+        model: AI_MODEL_ID,
+        messages: buildGroqRequestMessages(aiMessages),
+        temperature: 0.6,
+        max_completion_tokens: 1200,
+        reasoning_effort: 'none'
       };
-      // OpenRouter Nemotron-style reasoning flag
-      if (model.reasoning) {
-        body.reasoning = { enabled: true };
-      }
 
       try {
-        let res;
-        if (apiKey) {
-          const headers = {
-            'Authorization': 'Bearer ' + apiKey,
+        const res = await fetch('/api/ai', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + sbToken,
             'Content-Type': 'application/json'
-          };
-          if (aiProviderId === 'openrouter') {
-            headers['HTTP-Referer'] = location.origin || 'https://wildtrack.app';
-            headers['X-Title'] = 'WildTrack Hunter Assistant';
-          }
-          res = await fetch(prov.url, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify(body)
-          });
-        } else {
-          res = await fetch('/api/ai', {
-            method: 'POST',
-            headers: {
-              'Authorization': 'Bearer ' + sbToken,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ provider: prov.id, ...body })
-          });
-        }
+          },
+          body: JSON.stringify(body)
+        });
+
         if (!res.ok) {
+          if (res.status === 413) {
+            throw new Error(currentLang === 'ka'
+              ? 'მოთხოვნა ძალიან დიდია — დააჭირე „ახალი ჩატი“ და სცადე თავიდან'
+              : 'Request too large — tap New chat and try again');
+          }
+          if (res.status === 429) {
+            throw new Error(currentLang === 'ka'
+              ? 'დროებითი ლიმიტი ამოიწურა — დაიცადე რამდენიმე წამი'
+              : 'Rate limit reached — please wait a few seconds');
+          }
           const errText = await res.text().catch(() => '');
           throw new Error(res.status + ' ' + (errText.slice(0, 200) || res.statusText));
         }
+
         const data = await res.json();
-        let reply = data.choices?.[0]?.message?.content || '(no reply)';
-        // Some reasoning models put thinking in separate field
+        let reply = data.choices?.[0]?.message?.content || '(პასუხი ცარიელია)';
         if (typeof reply !== 'string') reply = JSON.stringify(reply);
-        // Keep the chat plain: strip any markdown the model slipped in.
         reply = cleanAiReply(reply);
         aiMessages.push({ role: 'assistant', content: reply });
         if (lastBubble) {
-          lastBubble.innerHTML = `<div style="white-space:pre-wrap;">${escapeHtml(reply)}</div>`;
+          setAssistantBubbleContent(lastBubble, reply, { withTts: true });
         } else {
-          appendAiBubble('assistant', reply);
+          appendAiBubble('assistant', reply, null, { withTts: true });
         }
       } catch (err) {
+        if (aiMessages[aiMessages.length - 1] === userMsg) {
+          aiMessages.pop();
+        }
         console.error('AI error', err);
         const errMsg = (currentLang === 'ka' ? 'შეცდომა: ' : 'Error: ') + (err.message || 'request failed');
         if (lastBubble) {
-          lastBubble.innerHTML = `<div style="white-space:pre-wrap;color:#f87171;">${escapeHtml(errMsg)}</div>`;
+          setAssistantBubbleContent(lastBubble, errMsg, { withTts: false, isError: true });
         }
       } finally {
         if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
@@ -7001,7 +7313,64 @@
       updateFollowButtonUI();
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        let wtHasController = !!navigator.serviceWorker.controller;
+        let wtSwRefreshing = false;
+        let wtPendingReload = false;
+        let wtPendingTimer = null;
+
+        const wtIsBusy = () => {
+          const openModalEl = document.querySelector('.modal-wrap.open');
+          const aiDraft = (document.getElementById('aiInput')?.value || '').trim();
+          const chatDraft = (document.getElementById('chatInput')?.value || '').trim();
+          return !!(openModalEl || aiDraft || chatDraft);
+        };
+
+        const wtTryReload = () => {
+          if (wtSwRefreshing) return;
+          if (wtIsBusy()) {
+            if (!wtPendingReload) {
+              wtPendingReload = true;
+              if (typeof toast === 'function') {
+                toast(currentLang === 'ka'
+                  ? 'განახლება მზადაა — გვერდი მალე განახლდება'
+                  : 'Update ready — reloading shortly', 3000);
+              }
+              wtPendingTimer = setInterval(() => {
+                if (!wtIsBusy()) wtTryReload();
+              }, 2000);
+            }
+            return;
+          }
+          if (wtPendingTimer) { clearInterval(wtPendingTimer); wtPendingTimer = null; }
+          wtSwRefreshing = true;
+          window.location.reload();
+        };
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!wtHasController) {
+            wtHasController = true;
+            return;
+          }
+          wtTryReload();
+        });
+
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            reg.update().catch(() => {});
+            document.addEventListener('visibilitychange', () => {
+              if (!document.hidden) {
+                if (wtPendingReload && !wtIsBusy()) wtTryReload();
+                else reg.update().catch(() => {});
+              }
+            });
+            setInterval(() => {
+              if (navigator.onLine && !document.hidden) {
+                if (wtPendingReload && !wtIsBusy()) wtTryReload();
+                else reg.update().catch(() => {});
+              }
+            }, 5 * 60 * 1000);
+          })
+          .catch(() => {});
       }
 
       // ALWAYS start locked — show sign-in

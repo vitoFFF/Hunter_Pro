@@ -426,43 +426,47 @@ async function handleAiApi(request, env) {
     return jsonResponse({ error: 'Invalid JSON body' }, 400);
   }
 
-  const providerId = payload?.provider === 'tokenharbor' ? 'tokenharbor' : 'openrouter';
-  const targetUrl =
-    providerId === 'tokenharbor'
-      ? 'https://tokenharbor.ai/v1/chat/completions'
-      : 'https://openrouter.ai/api/v1/chat/completions';
-
-  const apiKey =
-    providerId === 'tokenharbor'
-      ? (env.TOKENHARBOR_API_KEY || '').trim()
-      : (env.OPENROUTER_API_KEY || '').trim();
-
+  const apiKey = (env.GROQ_API_KEY || '').trim();
   if (!apiKey) {
-    const needed = providerId === 'tokenharbor' ? 'TOKENHARBOR_API_KEY' : 'OPENROUTER_API_KEY';
-    return jsonResponse({ error: `${needed} secret not set in Cloudflare` }, 500);
+    return jsonResponse({ error: 'GROQ_API_KEY secret not set in Cloudflare' }, 500);
   }
 
+  const rawMessages = Array.isArray(payload?.messages) ? payload.messages : null;
+  if (!rawMessages || rawMessages.length === 0) {
+    return jsonResponse({ error: 'messages array is required' }, 400);
+  }
+
+  // Groq Qwen 3.8 27B expects standard 'system' role (avoid 'developer' role)
+  const normalizedMessages = rawMessages.map((m) => ({
+    role: m?.role === 'developer' ? 'system' : (m?.role || 'user'),
+    content: m?.content ?? '',
+  }));
+
+  const maxCompletionTokens = Math.min(
+    Math.max(128, Number(payload?.max_completion_tokens ?? payload?.max_tokens) || 1200),
+    4096
+  );
+  const temperature =
+    typeof payload?.temperature === 'number' && Number.isFinite(payload.temperature)
+      ? Math.min(Math.max(0, payload.temperature), 1.5)
+      : 0.6;
+
+  // Enforce single default LLM on Groq (even if an older cached client sends another model/provider)
   const forwardBody = {
-    model: payload.model,
-    messages: payload.messages,
-    temperature: payload.temperature ?? 0.5,
-    max_tokens: payload.max_tokens ?? 1200,
+    model: 'qwen/qwen3.8-27b',
+    messages: normalizedMessages,
+    temperature,
+    max_completion_tokens: maxCompletionTokens,
+    reasoning_effort: 'none',
   };
-  if (payload.reasoning) forwardBody.reasoning = payload.reasoning;
-
-  const headers = {
-    Authorization: `Bearer ${apiKey}`,
-    'Content-Type': 'application/json',
-  };
-  if (providerId === 'openrouter') {
-    headers['HTTP-Referer'] = request.headers.get('Origin') || 'https://wildtrack.vitokvachadze.workers.dev';
-    headers['X-Title'] = 'WildTrack Hunter Assistant';
-  }
 
   try {
-    const upRes = await fetch(targetUrl, {
+    const upRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
-      headers,
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify(forwardBody),
     });
     const text = await upRes.text();
@@ -478,6 +482,73 @@ async function handleAiApi(request, env) {
   }
 }
 
+async function handleTtsApi(request, env) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+
+  const okUser = await verifyWildTrackUser(request, env);
+  if (!okUser) return jsonResponse({ error: 'Unauthorized' }, 401);
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON body' }, 400);
+  }
+
+  const apiKey = (env.BOSON_API_KEY || '').trim();
+  if (!apiKey) {
+    return jsonResponse({ error: 'BOSON_API_KEY secret not set in Cloudflare' }, 500);
+  }
+
+  const rawText = String(payload?.text || '').trim();
+  if (!rawText) {
+    return jsonResponse({ error: 'text is required' }, 400);
+  }
+
+  // Higgs TTS 3.1 supports up to 5,000 chars without streaming; trim safely
+  const input = rawText.slice(0, 4500);
+  const voice = (typeof payload?.voice === 'string' && payload.voice.trim())
+    ? payload.voice.trim()
+    : 'mary';
+
+  try {
+    const upRes = await fetch('https://api.boson.ai/v1/audio/speech', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'higgs-tts-3.1',
+        input,
+        voice,
+      }),
+    });
+
+    if (!upRes.ok) {
+      const errText = await upRes.text().catch(() => '');
+      return jsonResponse(
+        { error: `Boson TTS (${upRes.status}): ${errText.slice(0, 200)}` },
+        upRes.status >= 400 && upRes.status < 600 ? upRes.status : 502
+      );
+    }
+
+    const audioBuf = await upRes.arrayBuffer();
+    return new Response(audioBuf, {
+      status: 200,
+      headers: {
+        'Content-Type': upRes.headers.get('content-type') || 'audio/mpeg',
+        'Cache-Control': 'no-store',
+      },
+    });
+  } catch (err) {
+    return jsonResponse({ error: 'TTS upstream failed: ' + (err?.message || String(err)) }, 502);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -487,6 +558,26 @@ export default {
     if (url.pathname === '/api/ai' || url.pathname === '/api/ai/') {
       return handleAiApi(request, env);
     }
-    return env.ASSETS.fetch(request);
+    if (url.pathname === '/api/tts' || url.pathname === '/api/tts/') {
+      return handleTtsApi(request, env);
+    }
+    const assetRes = await env.ASSETS.fetch(request);
+    const p = url.pathname;
+    if (
+      (p === '/' || p === '/index.html' || p === '/sw.js' || p === '/manifest.json') &&
+      assetRes.status === 200
+    ) {
+      const nextHeaders = new Headers(assetRes.headers);
+      nextHeaders.set('Cache-Control', 'no-cache, max-age=0, must-revalidate');
+      if (p === '/manifest.json') {
+        nextHeaders.set('Content-Type', 'application/manifest+json; charset=utf-8');
+      }
+      return new Response(assetRes.body, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers: nextHeaders,
+      });
+    }
+    return assetRes;
   },
 };
