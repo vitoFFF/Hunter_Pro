@@ -1,0 +1,35 @@
+{"ts":"2026-10-22T20:10:24.445Z","session":"20261022-201024","kind":"server_start","data":{"port":5500,"host":"0.0.0.0","root":"c:\\Users\\vito\\Desktop\\datoChitadze\\App","https":false,"live_reload":true}}
+{"ts":"2026-10-22T20:10:24.453Z","session":"20261022-201024","kind":"server_start","data":{"port":5500,"host":"0.0.0.0","root":"c:\\Users\\vito\\Desktop\\datoChitadze\\App","https":false,"live_reload":true}}
+{"ts":"2026-10-22T20:10:24.794Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/","status":200,"duration_ms":10}}
+{"ts":"2026-10-22T20:10:24.796Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/","status":200,"duration_ms":6}}
+{"ts":"2026-10-22T20:10:24.861Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":200,"duration_ms":1}}
+{"ts":"2026-10-22T20:10:24.914Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":304,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:25.641Z","session":"20261022-201024","kind":"ws_connect","data":{"client_id":"c0","url":"http://localhost:5501/","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36","viewport":[1536,756]}}
+{"ts":"2026-10-22T20:10:25.673Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/sw.js","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:25.697Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/","status":304,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:25.698Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/index.html","status":200,"duration_ms":1}}
+{"ts":"2026-10-22T20:10:25.699Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":304,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:25.706Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/icon-192.png","status":404,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:25.707Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:25.745Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:25.745Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/favicon.ico","status":404,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:26.000Z","session":"20261022-201024","kind":"ws_connect","data":{"client_id":"c0","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36","viewport":[1536,756]}}
+{"ts":"2026-10-22T20:10:26.182Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:35.563Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/sw.js","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:35.576Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/","status":304,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:35.577Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/index.html","status":200,"duration_ms":1}}
+{"ts":"2026-10-22T20:10:35.577Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":304,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:35.580Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/icon-192.png","status":404,"duration_ms":0}}
+{"ts":"2026-10-22T20:10:35.580Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":304,"duration_ms":0}}
+{"ts":"2026-10-22T20:11:09.190Z","session":"20261022-201024","kind":"network_error","data":{"url":"https://tfwcqwxnbxzijuzgnbso.supabase.co/auth/v1/token?grant_type=password","method":"POST","status":400,"error":""}}
+{"ts":"2026-10-22T20:11:21.632Z","session":"20261022-201024","kind":"network_error","data":{"url":"https://tfwcqwxnbxzijuzgnbso.supabase.co/auth/v1/token?grant_type=password","method":"POST","status":400,"error":""}}
+{"ts":"2026-10-22T20:12:37.307Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/assets/protected-areas.geojson","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:12:37.309Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/assets/protected-areas.low.geojson","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:12:37.309Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/assets/protected-areas.min.geojson","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:12:37.312Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/assets/protected-areas.geojson","status":304,"duration_ms":0}}
+{"ts":"2026-10-22T20:13:47.428Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/assets/protected-areas.geojson","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:13:47.428Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/assets/protected-areas.low.geojson","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:13:47.429Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/assets/protected-areas.min.geojson","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T20:13:47.432Z","session":"20261022-201024","kind":"http_request","data":{"method":"GET","path":"/assets/protected-areas.geojson","status":304,"duration_ms":0}}
+{"ts":"2026-10-22T20:14:43.667Z","session":"20261022-201024","kind":"ws_disconnect","data":{"client_id":"c0"}}
+{"ts":"2026-10-22T20:14:43.672Z","session":"20261022-201024","kind":"ws_disconnect","data":{"client_id":"c0"}}

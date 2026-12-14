@@ -1,0 +1,50 @@
+# WildTrack — keep the free Supabase project awake.
+#
+# Runs on GitHub's free runner every day at 04:17 UTC (off the :00 mark to
+# avoid the thundering herd). No paid services, no secrets beyond the two
+# repository variables below.
+#
+# Security: only repository vars/secrets are used, and they are passed through
+# `env:` rather than interpolated into the shell command, so nothing from a
+# workflow trigger can be injected.
+#
+# Setup:
+#   1. Repo → Settings → Secrets and variables → Actions → Variables, add:
+#        SUPABASE_URL              e.g. https://tfwcqwxnbxzijuzgnbso.supabase.co
+#        SUPABASE_SERVICE_ROLE_KEY the service_role key from Supabase → API
+#   2. Deploy the function once:  supabase functions deploy keep-alive --no-verify-jwt
+#   3. Push this file. Done — the project will no longer pause.
+
+name: supabase-keepalive
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:      # allow a manual run from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping keep-alive edge function
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Missing SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY"; exit 1
+          fi
+
+          # --max-time 25 so a hung network fails loudly instead of hanging.
+          code=$(curl -s -o resp.json -w '%{http_code}' --max-time 25 \
+            -X POST "$SUPABASE_URL/functions/v1/keep-alive" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+
+          echo "HTTP $code"
+          cat resp.json; echo
+
+          if [ "$code" != "200" ]; then
+            echo "::error::keep-alive returned HTTP $code"; exit 1
+          fi

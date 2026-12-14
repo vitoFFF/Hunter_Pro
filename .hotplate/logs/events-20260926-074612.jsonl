@@ -1,0 +1,89 @@
+{"ts":"2026-09-26T07:46:12.923Z","session":"20260926-074612","kind":"server_start","data":{"port":5500,"host":"0.0.0.0","root":"c:\\Users\\vito\\Desktop\\datoChitadze\\App","https":false,"live_reload":true}}
+{"ts":"2026-09-26T07:46:13.213Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/","status":200,"duration_ms":4}}
+{"ts":"2026-09-26T07:46:13.255Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":200,"duration_ms":0}}
+{"ts":"2026-09-26T07:46:13.987Z","session":"20260926-074612","kind":"ws_connect","data":{"client_id":"c0","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36","viewport":[1920,945]}}
+{"ts":"2026-09-26T07:46:14.011Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/sw.js","status":200,"duration_ms":0}}
+{"ts":"2026-09-26T07:46:14.025Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T07:46:14.034Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T07:46:14.034Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/index.html","status":200,"duration_ms":9}}
+{"ts":"2026-09-26T07:46:14.037Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/icon-192.png","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T07:46:14.039Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":200,"duration_ms":0}}
+{"ts":"2026-09-26T07:46:14.077Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/favicon.ico","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T07:46:14.079Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":206,"duration_ms":0}}
+{"ts":"2026-09-26T07:46:14.080Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":206,"duration_ms":0}}
+{"ts":"2026-09-26T07:46:46.804Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T07:46:46.829Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/.well-known/appspecific/com.chrome.devtools.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:15.757Z","session":"20260926-074612","kind":"file_change","data":{"path":"index.html","ext":"html","change":"remove"}}
+{"ts":"2026-09-26T08:03:15.757Z","session":"20260926-074612","kind":"reload_trigger","data":{"path":"index.html","reload_type":"full"}}
+{"ts":"2026-09-26T08:03:15.776Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:15.787Z","session":"20260926-074612","kind":"ws_disconnect","data":{"client_id":"c0"}}
+{"ts":"2026-09-26T08:03:15.824Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":404,"duration_ms":3}}
+{"ts":"2026-09-26T08:03:15.901Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/.well-known/appspecific/com.chrome.devtools.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:16.784Z","session":"20260926-074612","kind":"ws_connect","data":{"client_id":"c1","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","viewport":[393,852]}}
+{"ts":"2026-09-26T08:03:16.961Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:18.620Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/sw.js","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:27.001Z","session":"20260926-074612","kind":"file_change","data":{"path":"index.html","ext":"html","change":"create"}}
+{"ts":"2026-09-26T08:03:27.001Z","session":"20260926-074612","kind":"reload_trigger","data":{"path":"index.html","reload_type":"full"}}
+{"ts":"2026-09-26T08:03:27.047Z","session":"20260926-074612","kind":"ws_disconnect","data":{"client_id":"c1"}}
+{"ts":"2026-09-26T08:03:27.067Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/","status":404,"duration_ms":1}}
+{"ts":"2026-09-26T08:03:27.194Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/.well-known/appspecific/com.chrome.devtools.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:27.482Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":404,"duration_ms":14}}
+{"ts":"2026-09-26T08:03:28.089Z","session":"20260926-074612","kind":"file_change","data":{"path":"index.html","ext":"html","change":"modify"}}
+{"ts":"2026-09-26T08:03:28.090Z","session":"20260926-074612","kind":"reload_trigger","data":{"path":"index.html","reload_type":"full"}}
+{"ts":"2026-09-26T08:03:28.524Z","session":"20260926-074612","kind":"ws_connect","data":{"client_id":"c2","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","viewport":[393,852]}}
+{"ts":"2026-09-26T08:03:28.580Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/","status":200,"duration_ms":4}}
+{"ts":"2026-09-26T08:03:28.623Z","session":"20260926-074612","kind":"network_error","data":{"url":"https://tfwcqwxnbxzijuzgnbso.supabase.co/rest/v1/profiles?select=*&id=eq.52794625-a51d-479b-8bee-fc82ad77910a","method":"GET","status":0,"error":"Failed to fetch"}}
+{"ts":"2026-09-26T08:03:28.623Z","session":"20260926-074612","kind":"network_error","data":{"url":"https://tfwcqwxnbxzijuzgnbso.supabase.co/rest/v1/profiles?select=*&id=eq.52794625-a51d-479b-8bee-fc82ad77910a","method":"GET","status":0,"error":"Failed to fetch"}}
+{"ts":"2026-09-26T08:03:28.624Z","session":"20260926-074612","kind":"ws_disconnect","data":{"client_id":"c2"}}
+{"ts":"2026-09-26T08:03:28.993Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:29.100Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/.well-known/appspecific/com.chrome.devtools.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:29.681Z","session":"20260926-074612","kind":"file_change","data":{"path":"index.html","ext":"html","change":"modify"}}
+{"ts":"2026-09-26T08:03:29.681Z","session":"20260926-074612","kind":"reload_trigger","data":{"path":"index.html","reload_type":"full"}}
+{"ts":"2026-09-26T08:03:30.014Z","session":"20260926-074612","kind":"ws_connect","data":{"client_id":"c3","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","viewport":[393,852]}}
+{"ts":"2026-09-26T08:03:30.115Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/","status":200,"duration_ms":2}}
+{"ts":"2026-09-26T08:03:30.158Z","session":"20260926-074612","kind":"network_error","data":{"url":"https://tfwcqwxnbxzijuzgnbso.supabase.co/rest/v1/profiles?select=*&id=eq.52794625-a51d-479b-8bee-fc82ad77910a","method":"GET","status":0,"error":"Failed to fetch"}}
+{"ts":"2026-09-26T08:03:30.158Z","session":"20260926-074612","kind":"network_error","data":{"url":"https://tfwcqwxnbxzijuzgnbso.supabase.co/rest/v1/profiles?select=*&id=eq.52794625-a51d-479b-8bee-fc82ad77910a","method":"GET","status":0,"error":"Failed to fetch"}}
+{"ts":"2026-09-26T08:03:30.159Z","session":"20260926-074612","kind":"ws_disconnect","data":{"client_id":"c3"}}
+{"ts":"2026-09-26T08:03:30.252Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/.well-known/appspecific/com.chrome.devtools.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:30.446Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:31.155Z","session":"20260926-074612","kind":"ws_connect","data":{"client_id":"c4","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","viewport":[393,852]}}
+{"ts":"2026-09-26T08:03:31.430Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:33.192Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/sw.js","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:34.257Z","session":"20260926-074612","kind":"file_change","data":{"path":"manifest.json","ext":"json","change":"create"}}
+{"ts":"2026-09-26T08:03:34.257Z","session":"20260926-074612","kind":"reload_trigger","data":{"path":"manifest.json","reload_type":"full"}}
+{"ts":"2026-09-26T08:03:34.278Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/","status":304,"duration_ms":1}}
+{"ts":"2026-09-26T08:03:34.287Z","session":"20260926-074612","kind":"ws_disconnect","data":{"client_id":"c4"}}
+{"ts":"2026-09-26T08:03:34.410Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/.well-known/appspecific/com.chrome.devtools.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:34.642Z","session":"20260926-074612","kind":"file_change","data":{"path":"manifest.json","ext":"json","change":"modify"}}
+{"ts":"2026-09-26T08:03:34.716Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":200,"duration_ms":30}}
+{"ts":"2026-09-26T08:03:34.806Z","session":"20260926-074612","kind":"file_change","data":{"path":"manifest.json","ext":"json","change":"modify"}}
+{"ts":"2026-09-26T08:03:34.806Z","session":"20260926-074612","kind":"reload_trigger","data":{"path":"manifest.json","reload_type":"full"}}
+{"ts":"2026-09-26T08:03:35.457Z","session":"20260926-074612","kind":"ws_connect","data":{"client_id":"c5","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","viewport":[393,852]}}
+{"ts":"2026-09-26T08:03:35.536Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:35.580Z","session":"20260926-074612","kind":"network_error","data":{"url":"https://tfwcqwxnbxzijuzgnbso.supabase.co/rest/v1/profiles?select=*&id=eq.52794625-a51d-479b-8bee-fc82ad77910a","method":"GET","status":0,"error":"Failed to fetch"}}
+{"ts":"2026-09-26T08:03:35.580Z","session":"20260926-074612","kind":"network_error","data":{"url":"https://tfwcqwxnbxzijuzgnbso.supabase.co/rest/v1/profiles?select=*&id=eq.52794625-a51d-479b-8bee-fc82ad77910a","method":"GET","status":0,"error":"Failed to fetch"}}
+{"ts":"2026-09-26T08:03:35.581Z","session":"20260926-074612","kind":"ws_disconnect","data":{"client_id":"c5"}}
+{"ts":"2026-09-26T08:03:35.669Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/.well-known/appspecific/com.chrome.devtools.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:35.839Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":200,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:36.458Z","session":"20260926-074612","kind":"ws_connect","data":{"client_id":"c6","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","viewport":[393,852]}}
+{"ts":"2026-09-26T08:03:36.650Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:38.283Z","session":"20260926-074612","kind":"file_change","data":{"path":"sw.js","ext":"js","change":"create"}}
+{"ts":"2026-09-26T08:03:38.283Z","session":"20260926-074612","kind":"reload_trigger","data":{"path":"sw.js","reload_type":"full"}}
+{"ts":"2026-09-26T08:03:38.308Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:38.316Z","session":"20260926-074612","kind":"ws_disconnect","data":{"client_id":"c6"}}
+{"ts":"2026-09-26T08:03:38.390Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/sw.js","status":404,"duration_ms":2}}
+{"ts":"2026-09-26T08:03:38.440Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/.well-known/appspecific/com.chrome.devtools.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:38.632Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":304,"duration_ms":1}}
+{"ts":"2026-09-26T08:03:38.885Z","session":"20260926-074612","kind":"file_change","data":{"path":"sw.js","ext":"js","change":"modify"}}
+{"ts":"2026-09-26T08:03:38.886Z","session":"20260926-074612","kind":"reload_trigger","data":{"path":"sw.js","reload_type":"full"}}
+{"ts":"2026-09-26T08:03:39.335Z","session":"20260926-074612","kind":"ws_connect","data":{"client_id":"c7","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","viewport":[393,852]}}
+{"ts":"2026-09-26T08:03:39.453Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:39.519Z","session":"20260926-074612","kind":"network_error","data":{"url":"https://tfwcqwxnbxzijuzgnbso.supabase.co/rest/v1/profiles?select=*&id=eq.52794625-a51d-479b-8bee-fc82ad77910a","method":"GET","status":0,"error":"Failed to fetch"}}
+{"ts":"2026-09-26T08:03:39.520Z","session":"20260926-074612","kind":"network_error","data":{"url":"https://tfwcqwxnbxzijuzgnbso.supabase.co/rest/v1/profiles?select=*&id=eq.52794625-a51d-479b-8bee-fc82ad77910a","method":"GET","status":0,"error":"Failed to fetch"}}
+{"ts":"2026-09-26T08:03:39.520Z","session":"20260926-074612","kind":"ws_disconnect","data":{"client_id":"c7"}}
+{"ts":"2026-09-26T08:03:39.574Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/.well-known/appspecific/com.chrome.devtools.json","status":404,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:39.596Z","session":"20260926-074612","kind":"file_change","data":{"path":"sw.js","ext":"js","change":"modify"}}
+{"ts":"2026-09-26T08:03:39.779Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:40.391Z","session":"20260926-074612","kind":"ws_connect","data":{"client_id":"c8","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1","viewport":[393,852]}}
+{"ts":"2026-09-26T08:03:40.538Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":304,"duration_ms":0}}
+{"ts":"2026-09-26T08:03:42.283Z","session":"20260926-074612","kind":"http_request","data":{"method":"GET","path":"/sw.js","status":200,"duration_ms":1}}

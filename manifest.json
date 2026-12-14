@@ -1,0 +1,29 @@
+{
+  "name": "WildTrack",
+  "short_name": "WildTrack",
+  "description": "Tactical GPS & dog tracking for hunting groups",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0c120f",
+  "theme_color": "#0d1411",
+  "prefer_related_applications": false,
+  "icons": [
+  {
+    "src": "icon-512.png",
+    "sizes": "512x512",
+    "type": "image/png",
+    "purpose": "any"
+  },
+  {
+    "src": "icon-512.png",
+    "sizes": "512x512",
+    "type": "image/png",
+    "purpose": "maskable"
+  }
+],
+  "categories": ["navigation", "utilities", "sports"]
+}

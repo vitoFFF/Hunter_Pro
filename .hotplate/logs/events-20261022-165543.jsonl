@@ -1,0 +1,12 @@
+{"ts":"2026-10-22T16:55:43.458Z","session":"20261022-165543","kind":"server_start","data":{"port":5500,"host":"0.0.0.0","root":"c:\\Users\\vito\\Desktop\\datoChitadze\\App","https":false,"live_reload":true}}
+{"ts":"2026-10-22T16:55:43.694Z","session":"20261022-165543","kind":"http_request","data":{"method":"GET","path":"/","status":200,"duration_ms":2}}
+{"ts":"2026-10-22T16:55:43.718Z","session":"20261022-165543","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T16:55:44.794Z","session":"20261022-165543","kind":"ws_connect","data":{"client_id":"c0","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36","viewport":[1536,756]}}
+{"ts":"2026-10-22T16:55:44.820Z","session":"20261022-165543","kind":"http_request","data":{"method":"GET","path":"/sw.js","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T16:55:44.862Z","session":"20261022-165543","kind":"http_request","data":{"method":"GET","path":"/","status":304,"duration_ms":2}}
+{"ts":"2026-10-22T16:55:44.863Z","session":"20261022-165543","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":304,"duration_ms":1}}
+{"ts":"2026-10-22T16:55:44.864Z","session":"20261022-165543","kind":"http_request","data":{"method":"GET","path":"/index.html","status":200,"duration_ms":5}}
+{"ts":"2026-10-22T16:55:44.872Z","session":"20261022-165543","kind":"http_request","data":{"method":"GET","path":"/icon-192.png","status":404,"duration_ms":1}}
+{"ts":"2026-10-22T16:55:44.874Z","session":"20261022-165543","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":200,"duration_ms":0}}
+{"ts":"2026-10-22T16:55:44.904Z","session":"20261022-165543","kind":"http_request","data":{"method":"GET","path":"/favicon.ico","status":404,"duration_ms":0}}
+{"ts":"2026-10-22T16:55:44.905Z","session":"20261022-165543","kind":"http_request","data":{"method":"GET","path":"/icon-512.png","status":200,"duration_ms":0}}

@@ -1,0 +1,11 @@
+{"ts":"2026-10-21T19:13:05.334Z","session":"20261021-191305","kind":"server_start","data":{"port":5500,"host":"0.0.0.0","root":"c:\\Users\\vito\\Desktop\\datoChitadze\\App","https":false,"live_reload":true}}
+{"ts":"2026-10-21T19:13:05.529Z","session":"20261021-191305","kind":"http_request","data":{"method":"GET","path":"/","status":200,"duration_ms":5}}
+{"ts":"2026-10-21T19:13:05.553Z","session":"20261021-191305","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":304,"duration_ms":0}}
+{"ts":"2026-10-21T19:13:06.426Z","session":"20261021-191305","kind":"ws_connect","data":{"client_id":"c0","url":"http://localhost:5500/","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36","viewport":[1920,945]}}
+{"ts":"2026-10-21T19:13:06.453Z","session":"20261021-191305","kind":"http_request","data":{"method":"GET","path":"/sw.js","status":304,"duration_ms":1}}
+{"ts":"2026-10-21T19:13:06.486Z","session":"20261021-191305","kind":"http_request","data":{"method":"GET","path":"/","status":304,"duration_ms":1}}
+{"ts":"2026-10-21T19:13:06.487Z","session":"20261021-191305","kind":"http_request","data":{"method":"GET","path":"/index.html","status":200,"duration_ms":2}}
+{"ts":"2026-10-21T19:13:06.488Z","session":"20261021-191305","kind":"http_request","data":{"method":"GET","path":"/style.css","status":404,"duration_ms":1}}
+{"ts":"2026-10-21T19:13:06.529Z","session":"20261021-191305","kind":"http_request","data":{"method":"GET","path":"/icons/location.png","status":404,"duration_ms":0}}
+{"ts":"2026-10-21T19:23:41.088Z","session":"20261021-191305","kind":"http_request","data":{"method":"GET","path":"/.well-known/appspecific/com.chrome.devtools.json","status":404,"duration_ms":0}}
+{"ts":"2026-10-21T19:23:41.313Z","session":"20261021-191305","kind":"http_request","data":{"method":"GET","path":"/manifest.json","status":200,"duration_ms":0}}
